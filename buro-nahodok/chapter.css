@@ -148,7 +148,7 @@
 }
 .object-envelope:hover { transform: translateY(-2px); }
 .object-envelope .winter-icon { width: 46px; height: 46px; }
-.object-envelope-number { position: relative; display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 7px; border: 2px double #a3523b; border-radius: 50%; background: #a34231; color: #ffebc6; font-size: 15px; line-height: 1; }
+.object-envelope-number { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: auto; max-width: 100%; min-width: 0; min-height: 24px; height: auto; padding: 3px 5px; border: 1px solid #a3523b; border-radius: 4px; background: #a34231; color: #ffebc6; font-size: 14px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
 .object-envelope-body { display: block; width: 100%; color: #46533b; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .object-envelope.is-open { align-items: flex-start; justify-content: flex-start; min-height: 110px; padding-top: 13px; background: #fff8e5; border-top: 3px solid #a74b36; text-align: left; }
 .object-envelope.is-open .object-envelope-number { background: #f0dfb5; color: #8e3d2c; }
@@ -266,10 +266,9 @@
   .object-clock-controls button { font-size: 14px; }
 }
 @media (max-width: 400px) {
-  .object-envelope-row { grid-template-columns: minmax(0, 1fr); }
-  .object-envelope { min-height: 52px; padding: 9px 11px; flex-direction: row; justify-content: flex-start; gap: 9px; text-align: left; background-size: 60px 100%, 60px 100%; }
-  .object-envelope-number { flex: 0 0 28px; }
-  .object-envelope.is-open { min-height: 52px; padding-top: 9px; }
+  .object-envelope-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .object-envelope { min-height: 120px; padding: 6px 4px; flex-direction: column; justify-content: center; gap: 4px; text-align: center; }
+  .object-envelope.is-open { min-height: 0; padding: 12px; }
   .object-envelope-body { flex: 1; }
   .object-paper-grid { padding: 4px; gap: 1px; }
   .object-paper-grid::before { top: 4px; bottom: 4px; }
@@ -329,6 +328,13 @@
 .object-clock-number > span { display: block; transform: rotate(calc(-1 * var(--number-angle, 0deg))); }
 .object-hole-mark { position: relative; z-index: 1; }
 @media (max-width: 620px) {
+  .object-envelope-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .adventure-layout .object-envelope:not(.is-open) { min-height: 120px; padding: 6px 4px; }
+  .object-envelope:not(.is-open) .object-envelope-open { width: 100%; min-height: 106px; padding: 0; flex: 0 1 auto; flex-direction: column; flex-wrap: nowrap; align-self: stretch; justify-content: center; gap: 4px; text-align: center; }
+  .object-envelope .object-envelope-open > .winter-icon { width: 36px; height: 36px; }
+  .object-envelope:not(.is-open) .object-envelope-open > span:last-child { color: #655841; font-size: 14px; line-height: 1.25; }
+  .object-envelope.is-open { grid-column: 1 / -1; min-height: 0; padding: 12px; align-items: stretch; flex-direction: column; }
+  .object-envelope.is-open .object-envelope-open { width: 100%; min-height: 44px; padding: 0; flex: 0 1 auto; flex-direction: row; flex-wrap: nowrap; align-self: stretch; justify-content: flex-start; text-align: left; gap: 9px; }
   .object-mail-slots { gap: 6px; }
   .object-mail-slots[data-house-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .object-house-sign > .winter-icon { height: 70px; }
@@ -336,7 +342,6 @@
   .object-house-sign :is(b,strong) { font-size: 15px; }
 }
 @media (max-width: 400px) {
-  .object-envelope-open { flex: 0 0 62px; width: 62px; align-self: flex-start; justify-content: flex-start; }
   .object-envelope-body { min-width: 0; }
   .object-envelope-body > p { margin-bottom: 8px; }
   .object-envelope-body .object-token { min-height: 58px; padding: 7px 5px; flex-direction: row; }

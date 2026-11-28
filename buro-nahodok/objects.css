@@ -9,14 +9,12 @@
   --object-gold: #b4823f;
   position: relative;
   min-width: 0;
-  margin: 25px 0 19px;
-  padding: 20px 16px 17px;
+  margin: 18px 0;
+  padding: 18px 16px;
   border: 1px solid #c6b58e;
   border-radius: 10px;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 5px, #8a6b3810 6px, transparent 7px),
-    linear-gradient(135deg, #e5d2aa, #f1e3c5 40%, #e5d3ae);
-  box-shadow: inset 0 2px 6px #9375461c, 0 3px 0 #ba9e6c39;
+  background: #f3ecd9;
+  box-shadow: none;
   color: var(--object-ink);
   font-size: 16px;
   line-height: 1.5;
@@ -48,21 +46,21 @@
   justify-content: center;
   align-items: center;
   gap: 8px;
-  width: min(100%, 400px);
-  min-height: 165px;
-  margin: 8px auto 16px;
-  padding: 25px 22px;
+  width: min(100%, 360px);
+  min-height: 120px;
+  margin: 6px auto 12px;
+  padding: 16px 18px;
   border: 1px solid #c3a777;
-  border-radius: 3px;
+  border-radius: 7px;
   background:
     linear-gradient(32deg, transparent 49.6%, #c4aa8173 49.9%, #c4aa8173 50.3%, transparent 50.6%) bottom left / 50% 55% no-repeat,
     linear-gradient(-32deg, transparent 49.6%, #c4aa8173 49.9%, #c4aa8173 50.3%, transparent 50.6%) bottom right / 50% 55% no-repeat,
     #fff4d8;
-  box-shadow: 3px 5px 0 #987c4d36, inset 0 0 22px #d4b17924;
+  box-shadow: 0 3px 0 #987c4d26;
   color: #344333;
   cursor: pointer;
   text-align: center;
-  transform: rotate(-1deg);
+  transform: rotate(-.5deg);
   transition: transform .2s ease, box-shadow .2s ease;
 }
 .object-letter::before {
@@ -71,7 +69,7 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 76px;
+  height: 58px;
   background: linear-gradient(145deg, #fffae8 0 48%, #ead6ad 49% 50%, transparent 51%) left / 50.1% 100% no-repeat,
     linear-gradient(-145deg, #fffae8 0 48%, #ead6ad 49% 50%, transparent 51%) right / 50.1% 100% no-repeat;
   pointer-events: none;
@@ -94,7 +92,7 @@
   transform: rotate(5deg);
   pointer-events: none;
 }
-.object-letter:hover { transform: rotate(0) translateY(-2px); box-shadow: 3px 7px 0 #987c4d36; }
+.object-letter:hover { transform: rotate(0) translateY(-2px); box-shadow: 0 5px 0 #987c4d26; }
 .object-letter > * { position: relative; z-index: 1; }
 .object-letter > .winter-icon { width: 68px; height: 68px; max-width: 100%; }
 .object-letter :is(b, strong) { font-size: 19px; }
@@ -103,18 +101,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  gap: 12px;
   width: 100%;
-  min-height: 118px;
+  min-height: 84px;
   padding: 12px 8px;
   color: inherit;
   border: 0;
   background: transparent;
   cursor: pointer;
+  font-weight: 700;
+  text-align: left;
 }
-.object-open-button > .winter-icon { width: 66px; height: 66px; }
-.object-letter-note { margin: 0; font-size: 16px; line-height: 1.5; }
+.object-open-button > .winter-icon { display: none; }
+.object-open-button .object-seal { flex: 0 0 46px; width: 46px; height: 46px; font-size: 22px; }
+.object-open-button > span:last-child { max-width: 19ch; }
+.object-letter-note { margin: 0; color: #59614e; font-size: 14px; line-height: 1.5; }
 .object-letter-label { color: #8c4935; font-size: 14px; font-weight: 700; letter-spacing: .03em; }
 .object-letter.opened,
 .object-letter.is-open,
@@ -560,7 +562,7 @@
   .object-slot small { font-size: 13px; }
   .object-controls { gap: 7px 12px; }
   .object-controls > .button { flex-basis: 100%; }
-  .object-letter { padding: 23px 15px; min-height: 154px; }
+  .object-letter { padding: 15px 14px; min-height: 120px; }
   .object-letter:is(.opened, .is-open, [aria-expanded="true"]) { min-height: 0; padding: 12px 46px 12px 12px; }
   .object-letter::after { right: 10px; top: 10px; width: 29px; height: 35px; }
   .object-route { gap: 6px; padding: 9px; }

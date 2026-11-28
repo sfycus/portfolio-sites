@@ -47,6 +47,10 @@ export function readProgress(value, count) {
     if(Array.isArray(state.slots)&&state.slots.length<=6&&state.slots.every(valid))sceneState.slots=[...state.slots];
     else sceneState.slots=[];
     if(Array.isArray(state.revealed))sceneState.revealed=[...new Set(state.revealed.filter(id=>typeof id==='string'&&/^letter[0-2]$/.test(id)))].slice(0,3);
+    if(Array.isArray(state.history)){
+      const history=state.history.slice(-24).filter(row=>Array.isArray(row)&&row.length===sceneState.slots.length&&row.every(valid)).map(row=>[...row]);
+      if(history.length)sceneState.history=history;
+    }
     result.sceneState=sceneState;
   }
   if(value.taskAttempts&&typeof value.taskAttempts==='object'&&!Array.isArray(value.taskAttempts)){

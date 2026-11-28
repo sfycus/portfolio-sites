@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#be193b">
+  <meta name="theme-color" content="#183e38">
   <meta name="description" content="Новогодний квест для детей 5–13 лет: играйте в браузере без печати или устройте поиск бумажных карточек по дому.">
   <title>Бюро находок — бесплатный новогодний квест дома</title>
   <meta name="robots" content="noindex,follow">
@@ -1888,9 +1888,9 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
 .adventure-layout .quest-guide { border-color: #9cac7d4d; background: #25483d; box-shadow: none; }
 .adventure-layout .quest-guide b { font-size: 13px; letter-spacing: .025em; }
 .adventure-layout .quest-guide p { font-size: 15px; line-height: 1.6; }
-.adventure-layout .object-puzzle { padding: 20px 16px; border: 1px solid #d4c5a1; border-radius: 10px; background: #f1e8d1; box-shadow: none; }
-.adventure-layout .object-instruction { color: #435744; margin-bottom: 20px; line-height: 1.65; }
-.adventure-layout .object-workspace { border: 0; border-radius: 6px; padding: 16px 10px; background: #fff9ea; box-shadow: none; }
+.adventure-layout .object-puzzle { padding: 17px 14px; border: 1px solid #d4c5a1; border-radius: 10px; background: #f3ecd9; box-shadow: none; }
+.adventure-layout .object-instruction { color: #344e3d; margin-bottom: 14px; font-size: 16px; line-height: 1.55; }
+.adventure-layout .object-workspace { border: 0; border-radius: 6px; padding: 12px 8px; background: #fff9ea; box-shadow: none; }
 .adventure-layout .object-envelope { border-color: #c9b98f; border-radius: 6px; box-shadow: none; }
 .adventure-layout .object-envelope.is-open { background: #fffcf2; }
 .adventure-layout .object-envelope-body > p { font-size: 16px; line-height: 1.6; }
@@ -1944,6 +1944,158 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
 }
 @media print {
   .adventure-layout .adventure-desk { padding: 0; box-shadow: none; border: 0; }
+}
+
+/* The town remains a full illustration on a wide screen, and a compact route
+   drawer on a phone. A closed drawer always keeps its native summary visible. */
+.adventure-layout .adventure-world,
+.demo-view .adventure-layout .adventure-world { position: static; min-width: 0; }
+.quest-overview { min-width: 0; margin: 0; }
+.quest-overview-summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 14px;
+  min-height: 70px;
+  padding: 12px 40px 12px 15px;
+  border: 1px solid #9eae8c70;
+  border-radius: 10px;
+  background: #25483d;
+  color: #f7edcf;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.quest-overview-summary::-webkit-details-marker { display: none; }
+.quest-overview-summary::after {
+  content: '';
+  position: absolute;
+  right: 17px;
+  top: 26px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #e6ce94;
+  border-bottom: 2px solid #e6ce94;
+  transform: rotate(45deg);
+}
+.quest-overview[open] > .quest-overview-summary::after { top: 30px; transform: rotate(225deg); }
+.overview-station { min-width: 0; color: #fff2ce; font-size: 17px; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
+.overview-progress { color: #f0ddb0; font-size: 14px; line-height: 1.35; white-space: nowrap; }
+.overview-action { grid-column: 1 / -1; color: #cedbc6; font-size: 14px; line-height: 1.35; }
+.quest-overview-content { min-width: 0; }
+.overview-story { display: none; }
+.quest-overview-content > .holiday-passport {
+  margin-bottom: 12px;
+  padding: 7px 13px;
+  border: 1px solid #c3ab7a;
+  border-radius: 6px;
+  background: #f0e2be;
+  color: #394c3e;
+  box-shadow: none;
+}
+.adventure-world > .quest-audio { margin-top: 12px; }
+.adventure-world > .quest-audio .holiday-audio { margin: 0; }
+.demo-view .adventure-world > .quest-audio,
+.demo-view .adventure-world > .quest-audio .holiday-audio,
+.demo-view .adventure-world > .quest-audio .holiday-audio label,
+.demo-view .adventure-world > .quest-audio .holiday-audio .music-status { color: #354b3d; }
+.demo-view .public-motion-tools { margin-bottom: 12px; }
+.demo-view .public-motion-tools .motion-toggle {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #9ba98d;
+  border-radius: 7px;
+  background: #e8eddd;
+  color: #304d39;
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.demo-view .public-motion-tools .motion-toggle[aria-pressed="true"] { border-color: #617f5f; background: #dbe6ce; }
+.adventure-layout .game-card { scroll-margin-top: 20px; }
+.adventure-layout .game-card h1 { scroll-margin-top: 24px; }
+.adventure-layout .object-puzzle:has(> .object-letter) { padding: 0; border: 0; background: transparent; }
+.adventure-layout .object-controls { gap: 10px 14px; padding-top: 12px; border-top: 1px solid #d1c4a3; }
+.adventure-layout .object-controls > .button { margin-top: 0; }
+.adventure-layout .object-controls > .text-button { min-height: 44px; padding: 10px 4px; color: #4a624f; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.adventure-layout .object-controls > [data-action="object-reset"] { color: #775344; }
+.adventure-layout .object-controls > .text-button:disabled { color: #7b7d70; opacity: .65; cursor: default; text-decoration: none; }
+.adventure-layout .object-slot.object-drop-target { outline-color: #315e43; background: #e6efd7; border-color: #315e43; }
+.adventure-layout .object-status { color: #345239; font-size: 16px; line-height: 1.5; }
+
+/* A small, readable checklist explains the three actions without another card. */
+.puzzle-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid #d4c8a8;
+  list-style: none;
+  color: #67705e;
+}
+.puzzle-steps > li { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 32px; font-size: 14px; line-height: 1.35; }
+.puzzle-steps > li > span { display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; border: 1px solid #bdc3a9; border-radius: 50%; background: #f8f6e9; color: #616d57; font-size: 13px; font-weight: 700; }
+.puzzle-steps > li > b { font-weight: 500; overflow-wrap: anywhere; }
+.puzzle-steps > .is-current { color: #304b38; }
+.puzzle-steps > .is-current > span { border-color: #355d44; background: #355d44; color: #fff6df; }
+.puzzle-steps > .is-current > b { font-weight: 750; }
+.puzzle-steps > .is-done { color: #456448; }
+.puzzle-steps > .is-done > span { border-color: #9daf8b; background: #e2ead6; color: #355d3f; }
+
+@media (min-width: 901px) {
+  .quest-overview[open] > .quest-overview-summary { display: none; }
+  .quest-overview:not([open]) > .quest-overview-summary { margin-bottom: 14px; }
+}
+@media (min-width: 901px) and (min-height: 1100px) {
+  .adventure-layout .adventure-world,
+  .demo-view .adventure-layout .adventure-world { position: sticky; top: 22px; }
+}
+@media (max-width: 900px) {
+  .adventure-layout { grid-template-columns: minmax(0, 1fr); gap: 15px; max-width: 690px; margin-inline: auto; }
+  .adventure-layout .adventure-world,
+  .demo-view .adventure-layout .adventure-world { position: static; }
+  .quest-overview[open] > .quest-overview-summary { border-radius: 10px 10px 0 0; border-bottom-color: #607a5c; }
+  .quest-overview-content { padding-top: 12px; }
+  .overview-story { display: block; margin: 12px 0; padding: 13px 14px; border: 1px solid #8fa17c59; border-radius: 8px; background: #25483d; color: #e7eddc; font-size: 16px; line-height: 1.55; }
+  .overview-story :is(b, strong) { color: #f5e5ba; font-size: 14px; line-height: 1.4; }
+  .overview-story p { margin: 6px 0 0; color: inherit; font-size: 16px; line-height: 1.55; }
+  .winter-ui[data-screen="game"] .storybook-game .adventure-layout .game-card > .courier-note,
+  .demo-view .adventure-layout .game-card > .courier-note { display: none; }
+  .quest-overview-content .quest-scene { min-height: 195px; }
+  .quest-overview-content > .holiday-passport { padding: 3px 11px; margin-bottom: 0; }
+  .adventure-world > .quest-audio { margin-top: 9px; }
+  .adventure-world > .quest-audio .holiday-audio { align-items: center; gap: 4px 12px; }
+  .adventure-world > .quest-audio .music-toggle { min-height: 44px; font-size: 14px; }
+  .adventure-world > .quest-audio label { font-size: 14px; }
+  .adventure-world > .quest-audio .music-status { color: #d3ddcb; font-size: 14px; line-height: 1.4; }
+  .adventure-layout .game-topline { scroll-margin-top: 16px; }
+}
+@media (max-width: 520px) {
+  .winter-ui .storybook-game .game-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .winter-ui[data-screen="game"] .storybook-game .game-tool { min-height: 48px; font-size: 14px; line-height: 1.3; padding: 9px 4px; }
+  .quest-overview-summary { min-height: 68px; gap: 3px 10px; padding: 11px 35px 11px 13px; }
+  .overview-station { font-size: 16px; }
+  .overview-progress { font-size: 14px; }
+  .overview-action { font-size: 14px; }
+  .quest-overview-summary::after { right: 14px; top: 24px; }
+  .quest-overview[open] > .quest-overview-summary::after { top: 29px; }
+  .quest-overview-content .quest-scene { min-height: 170px; }
+  .adventure-layout .object-puzzle { padding: 15px 10px; margin-block: 15px; }
+  .adventure-layout .object-puzzle:has(> .object-letter) { padding: 0; }
+  .adventure-layout .courier-note p { font-size: 16px; line-height: 1.5; }
+  .adventure-layout .courier-label { font-size: 12px; }
+  .adventure-layout .game-card .courier-note { margin-bottom: 18px; }
+  .adventure-layout .object-controls { gap: 5px 15px; }
+  .adventure-layout .object-controls > .text-button { flex: 1 1 95px; }
+  .puzzle-steps { gap: 6px; margin-bottom: 12px; padding-bottom: 12px; }
+  .puzzle-steps > li { flex-direction: column; align-items: flex-start; gap: 5px; font-size: 14px; }
+  .puzzle-steps > li > span { flex-basis: 24px; width: 24px; height: 24px; font-size: 12px; }
+}
+@media print {
+  .quest-overview-summary, .puzzle-steps { display: none !important; }
 }
 </style>
   <style>/* Living gouache: the painting stays the hero, with light and weather above it.
@@ -2311,14 +2463,12 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
   --object-gold: #b4823f;
   position: relative;
   min-width: 0;
-  margin: 25px 0 19px;
-  padding: 20px 16px 17px;
+  margin: 18px 0;
+  padding: 18px 16px;
   border: 1px solid #c6b58e;
   border-radius: 10px;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 5px, #8a6b3810 6px, transparent 7px),
-    linear-gradient(135deg, #e5d2aa, #f1e3c5 40%, #e5d3ae);
-  box-shadow: inset 0 2px 6px #9375461c, 0 3px 0 #ba9e6c39;
+  background: #f3ecd9;
+  box-shadow: none;
   color: var(--object-ink);
   font-size: 16px;
   line-height: 1.5;
@@ -2350,21 +2500,21 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
   justify-content: center;
   align-items: center;
   gap: 8px;
-  width: min(100%, 400px);
-  min-height: 165px;
-  margin: 8px auto 16px;
-  padding: 25px 22px;
+  width: min(100%, 360px);
+  min-height: 120px;
+  margin: 6px auto 12px;
+  padding: 16px 18px;
   border: 1px solid #c3a777;
-  border-radius: 3px;
+  border-radius: 7px;
   background:
     linear-gradient(32deg, transparent 49.6%, #c4aa8173 49.9%, #c4aa8173 50.3%, transparent 50.6%) bottom left / 50% 55% no-repeat,
     linear-gradient(-32deg, transparent 49.6%, #c4aa8173 49.9%, #c4aa8173 50.3%, transparent 50.6%) bottom right / 50% 55% no-repeat,
     #fff4d8;
-  box-shadow: 3px 5px 0 #987c4d36, inset 0 0 22px #d4b17924;
+  box-shadow: 0 3px 0 #987c4d26;
   color: #344333;
   cursor: pointer;
   text-align: center;
-  transform: rotate(-1deg);
+  transform: rotate(-.5deg);
   transition: transform .2s ease, box-shadow .2s ease;
 }
 .object-letter::before {
@@ -2373,7 +2523,7 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
   top: 0;
   left: 0;
   right: 0;
-  height: 76px;
+  height: 58px;
   background: linear-gradient(145deg, #fffae8 0 48%, #ead6ad 49% 50%, transparent 51%) left / 50.1% 100% no-repeat,
     linear-gradient(-145deg, #fffae8 0 48%, #ead6ad 49% 50%, transparent 51%) right / 50.1% 100% no-repeat;
   pointer-events: none;
@@ -2396,7 +2546,7 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
   transform: rotate(5deg);
   pointer-events: none;
 }
-.object-letter:hover { transform: rotate(0) translateY(-2px); box-shadow: 3px 7px 0 #987c4d36; }
+.object-letter:hover { transform: rotate(0) translateY(-2px); box-shadow: 0 5px 0 #987c4d26; }
 .object-letter > * { position: relative; z-index: 1; }
 .object-letter > .winter-icon { width: 68px; height: 68px; max-width: 100%; }
 .object-letter :is(b, strong) { font-size: 19px; }
@@ -2405,18 +2555,22 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  gap: 12px;
   width: 100%;
-  min-height: 118px;
+  min-height: 84px;
   padding: 12px 8px;
   color: inherit;
   border: 0;
   background: transparent;
   cursor: pointer;
+  font-weight: 700;
+  text-align: left;
 }
-.object-open-button > .winter-icon { width: 66px; height: 66px; }
-.object-letter-note { margin: 0; font-size: 16px; line-height: 1.5; }
+.object-open-button > .winter-icon { display: none; }
+.object-open-button .object-seal { flex: 0 0 46px; width: 46px; height: 46px; font-size: 22px; }
+.object-open-button > span:last-child { max-width: 19ch; }
+.object-letter-note { margin: 0; color: #59614e; font-size: 14px; line-height: 1.5; }
 .object-letter-label { color: #8c4935; font-size: 14px; font-weight: 700; letter-spacing: .03em; }
 .object-letter.opened,
 .object-letter.is-open,
@@ -2862,7 +3016,7 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
   .object-slot small { font-size: 13px; }
   .object-controls { gap: 7px 12px; }
   .object-controls > .button { flex-basis: 100%; }
-  .object-letter { padding: 23px 15px; min-height: 154px; }
+  .object-letter { padding: 15px 14px; min-height: 120px; }
   .object-letter:is(.opened, .is-open, [aria-expanded="true"]) { min-height: 0; padding: 12px 46px 12px 12px; }
   .object-letter::after { right: 10px; top: 10px; width: 29px; height: 35px; }
   .object-route { gap: 6px; padding: 9px; }
@@ -3035,7 +3189,7 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
 }
 .object-envelope:hover { transform: translateY(-2px); }
 .object-envelope .winter-icon { width: 46px; height: 46px; }
-.object-envelope-number { position: relative; display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 7px; border: 2px double #a3523b; border-radius: 50%; background: #a34231; color: #ffebc6; font-size: 15px; line-height: 1; }
+.object-envelope-number { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; width: auto; max-width: 100%; min-width: 0; min-height: 24px; height: auto; padding: 3px 5px; border: 1px solid #a3523b; border-radius: 4px; background: #a34231; color: #ffebc6; font-size: 14px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
 .object-envelope-body { display: block; width: 100%; color: #46533b; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .object-envelope.is-open { align-items: flex-start; justify-content: flex-start; min-height: 110px; padding-top: 13px; background: #fff8e5; border-top: 3px solid #a74b36; text-align: left; }
 .object-envelope.is-open .object-envelope-number { background: #f0dfb5; color: #8e3d2c; }
@@ -3153,10 +3307,9 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
   .object-clock-controls button { font-size: 14px; }
 }
 @media (max-width: 400px) {
-  .object-envelope-row { grid-template-columns: minmax(0, 1fr); }
-  .object-envelope { min-height: 52px; padding: 9px 11px; flex-direction: row; justify-content: flex-start; gap: 9px; text-align: left; background-size: 60px 100%, 60px 100%; }
-  .object-envelope-number { flex: 0 0 28px; }
-  .object-envelope.is-open { min-height: 52px; padding-top: 9px; }
+  .object-envelope-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .object-envelope { min-height: 120px; padding: 6px 4px; flex-direction: column; justify-content: center; gap: 4px; text-align: center; }
+  .object-envelope.is-open { min-height: 0; padding: 12px; }
   .object-envelope-body { flex: 1; }
   .object-paper-grid { padding: 4px; gap: 1px; }
   .object-paper-grid::before { top: 4px; bottom: 4px; }
@@ -3216,6 +3369,13 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
 .object-clock-number > span { display: block; transform: rotate(calc(-1 * var(--number-angle, 0deg))); }
 .object-hole-mark { position: relative; z-index: 1; }
 @media (max-width: 620px) {
+  .object-envelope-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .adventure-layout .object-envelope:not(.is-open) { min-height: 120px; padding: 6px 4px; }
+  .object-envelope:not(.is-open) .object-envelope-open { width: 100%; min-height: 106px; padding: 0; flex: 0 1 auto; flex-direction: column; flex-wrap: nowrap; align-self: stretch; justify-content: center; gap: 4px; text-align: center; }
+  .object-envelope .object-envelope-open > .winter-icon { width: 36px; height: 36px; }
+  .object-envelope:not(.is-open) .object-envelope-open > span:last-child { color: #655841; font-size: 14px; line-height: 1.25; }
+  .object-envelope.is-open { grid-column: 1 / -1; min-height: 0; padding: 12px; align-items: stretch; flex-direction: column; }
+  .object-envelope.is-open .object-envelope-open { width: 100%; min-height: 44px; padding: 0; flex: 0 1 auto; flex-direction: row; flex-wrap: nowrap; align-self: stretch; justify-content: flex-start; text-align: left; gap: 9px; }
   .object-mail-slots { gap: 6px; }
   .object-mail-slots[data-house-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .object-house-sign > .winter-icon { height: 70px; }
@@ -3223,7 +3383,6 @@ button,input,select,textarea{font:inherit}button,a,input,textarea{touch-action:m
   .object-house-sign :is(b,strong) { font-size: 15px; }
 }
 @media (max-width: 400px) {
-  .object-envelope-open { flex: 0 0 62px; width: 62px; align-self: flex-start; justify-content: flex-start; }
   .object-envelope-body { min-width: 0; }
   .object-envelope-body > p { margin-bottom: 8px; }
   .object-envelope-body .object-token { min-height: 58px; padding: 7px 5px; flex-direction: row; }
@@ -5104,6 +5263,10 @@ function readProgress(value, count) {
     if(Array.isArray(state.slots)&&state.slots.length<=6&&state.slots.every(valid))sceneState.slots=[...state.slots];
     else sceneState.slots=[];
     if(Array.isArray(state.revealed))sceneState.revealed=[...new Set(state.revealed.filter(id=>typeof id==='string'&&/^letter[0-2]$/.test(id)))].slice(0,3);
+    if(Array.isArray(state.history)){
+      const history=state.history.slice(-24).filter(row=>Array.isArray(row)&&row.length===sceneState.slots.length&&row.every(valid)).map(row=>[...row]);
+      if(history.length)sceneState.history=history;
+    }
     result.sceneState=sceneState;
   }
   if(value.taskAttempts&&typeof value.taskAttempts==='object'&&!Array.isArray(value.taskAttempts)){
@@ -5224,6 +5387,8 @@ function continueScreenQuest(quest, progress) {
 
 
 const objectEscape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const objectUndoKinds=new Set(['stamps','assembly','cargo','mailboxes','ornament']);
+const objectUndoLimit=24;
 
 /** The pictured evidence chooses the mechanic; no answer metadata is used. */
 function objectKind(mission) {
@@ -5304,11 +5469,12 @@ function objectState(mission,progress) {
   const selected=kind==='clock'?(/^undo-?(?:1|5|60)$/.test(saved?.selected||'')?saved.selected:''):typeof saved?.selected==='string'&&items.some(item=>item.id===saved.selected)?saved.selected:'';
   const filled=slots.filter(Boolean).length,required=kind==='mailboxes'?items.length:size;
   const revealed=kind==='mailboxes'?[...new Set((Array.isArray(saved?.revealed)?saved.revealed:[]).filter(id=>items.some(item=>item.id===id)))].slice(0,3):[];
+  const history=objectUndoKinds.has(kind)&&Array.isArray(saved?.history)?saved.history.slice(-objectUndoLimit).filter(row=>Array.isArray(row)&&row.length===size&&row.every(id=>id===''||typeof id==='string'&&items.some(item=>item.id===id))&&(kind==='stamps'||new Set(row.filter(Boolean)).size===row.filter(Boolean).length)).map(row=>[...row]):[];
   const legacyClock=kind==='clock'&&typeof puzzleInput(mission,progress)==='string'&&puzzleInput(mission,progress).length===4;
-  return {kind,items,size,required,slots,selected,filled,revealed,opened:saved?saved.opened===true:kind==='clock'?legacyClock:filled>0};
+  return {kind,items,size,required,slots,selected,filled,revealed,history,opened:saved?saved.opened===true:kind==='clock'?legacyClock:filled>0};
 }
 function objectWithState(quest,progress,state) {
-  const sceneState={index:progress.index,opened:state.opened,selected:state.selected,slots:[...state.slots],...(state.kind==='mailboxes'?{revealed:[...state.revealed]}:{})};
+  const sceneState={index:progress.index,opened:state.opened,selected:state.selected,slots:[...state.slots],...(state.kind==='mailboxes'?{revealed:[...state.revealed]}:{}),...(state.history.length?{history:state.history.map(row=>[...row])}:{})};
   let next={...progress,sceneState};
   if(state.kind==='ornament'||state.kind==='snowflake'||state.kind==='mailboxes'&&!quest.missions[progress.index].interaction)return next;
   let value;
@@ -5321,10 +5487,14 @@ function objectWithState(quest,progress,state) {
   else value=state.slots.filter(Boolean);
   return setPuzzleInput(quest,next,value);
 }
+function objectEdit(state,next) {
+  if(!objectUndoKinds.has(state.kind)||state.slots.every((id,index)=>id===next.slots[index]))return next;
+  return {...next,history:[...state.history.map(row=>[...row]),[...state.slots]].slice(-objectUndoLimit)};
+}
 function objectPlace(state,id,slot) {
   const next={...state,slots:[...state.slots],selected:''};
   if(state.kind!=='stamps') {const previous=state.slots.indexOf(id);if(previous>=0&&previous!==slot)next.slots[previous]=state.slots[slot];}
-  next.slots[slot]=id;return next;
+  next.slots[slot]=id;return objectEdit(state,next);
 }
 function objectIncorrectPattern(quest,progress,mission) {
   const tried=progress.mistakes?.[progress.index]||[];
@@ -5354,12 +5524,13 @@ function applyObjectAction(quest,progress,{action,value,slot}={}) {
     } else result=attemptTask(quest,prepared);
     return {handled:true,...result,feedback:result.correct?'':result.incomplete?'Сначала собери ответ целиком.':state.kind==='clock'?'Проверь, сколько минут осталось до полуночи и сколько займёт полёт после неё.':state.kind==='snowflake'?'Пока отверстия не совпадают после двух сгибов. Каждый сгиб отражает отверстие как зеркало.':'Пока не сходится. Переставь предметы или открой подсказку.'};
   }
-  if(action==='object-reset')return reply({...state,slots:state.kind==='clock'?objectClockSlots(objectClockStart(mission)):Array(state.size).fill(''),selected:''},state.kind==='clock'?'Вернули время вылета.':'Можно собрать заново.',firstFocus);
+  if(action==='object-reset')return reply({...state,slots:state.kind==='clock'?objectClockSlots(objectClockStart(mission)):Array(state.size).fill(''),selected:'',history:[]},state.kind==='clock'?'Вернули время вылета.':'Можно собрать заново.',firstFocus);
   if(action==='object-undo') {
     if(state.kind==='clock') {
       if(!state.selected)return {handled:true,progress,feedback:'Сначала передвинь стрелки.'};
       const delta=Number(state.selected.slice(4));return reply({...state,slots:objectClockSlots(objectClockTotal(state.slots)-delta),selected:''},'Последний перевод стрелок отменён.',firstFocus);
     }
+    if(state.history.length){const slots=[...state.history.at(-1)];return reply({...state,slots,selected:'',history:state.history.slice(0,-1)},'Последнее действие отменено.');}
     const slots=[...state.slots],last=slots.reduce((found,id,index)=>id?index:found,-1);if(last>=0)slots[last]='';
     return reply({...state,slots,selected:''},last>=0?'Последний предмет возвращён на стол.':'На столе пока ничего не собрано.');
   }
@@ -5400,7 +5571,7 @@ function applyObjectAction(quest,progress,{action,value,slot}={}) {
   }
   const targetSlot=typeof slot==='number'?slot:/^\d$/.test(String(slot))?Number(slot):-1;
   if(!Number.isInteger(targetSlot)||targetSlot<0||targetSlot>=state.size)return {handled:true,progress};
-  if(action==='object-remove') {const slots=[...state.slots];slots[targetSlot]='';return reply({...state,slots,selected:''},'Предмет возвращён на стол.',`object-slot-${targetSlot}`);}
+  if(action==='object-remove') {const slots=[...state.slots];slots[targetSlot]='';return reply(objectEdit(state,{...state,slots,selected:''}),'Предмет возвращён на стол.',`object-slot-${targetSlot}`);}
   const itemId=action==='object-place'?value:state.selected;
   if(!itemId) {
     const occupied=state.slots[targetSlot];if(occupied)return reply({...state,selected:occupied},'Предмет выбран. Нажми на другое место, чтобы переставить его.',`object-slot-${targetSlot}`);
@@ -5414,7 +5585,8 @@ function applyObjectAction(quest,progress,{action,value,slot}={}) {
 function objectToken(item,state,iconFn) {
   const selected=state.selected===item.id, placed=state.slots.includes(item.id);
   const value=state.kind==='stamps'?`<span class="object-token-value">${objectEscape(item.value)}</span>`:'';
-  return `<button type="button" class="object-token${selected?' object-picked':''}${placed?' object-used':''}" data-action="object-select" data-object-item="${objectEscape(item.id)}" data-value="${objectEscape(item.id)}" data-focus="object-item-${objectEscape(item.id)}" aria-pressed="${selected}" aria-label="Взять: ${objectEscape(item.label)}${state.kind==='stamps'?', номер '+objectEscape(item.value):''}"><span class="object-token-symbol">${iconFn(item)}</span>${value}<span class="object-token-label">${objectEscape(item.label)}</span>${placed&&state.kind!=='stamps'?'<small>Уже на месте</small>':''}</button>`;
+  const label=state.kind==='mailboxes'?(selected?`${item.label} в руках`:`Взять ${item.label.toLocaleLowerCase('ru')}`):item.label;
+  return `<button type="button" class="object-token${selected?' object-picked':''}${placed?' object-used':''}" data-action="object-select" data-object-item="${objectEscape(item.id)}" data-value="${objectEscape(item.id)}" data-focus="object-item-${objectEscape(item.id)}" aria-pressed="${selected}" aria-label="Взять: ${objectEscape(item.label)}${state.kind==='stamps'?', номер '+objectEscape(item.value):''}"><span class="object-token-symbol">${iconFn(item)}</span>${value}<span class="object-token-label">${objectEscape(label)}</span>${placed&&state.kind!=='stamps'?'<small>Уже на месте</small>':''}</button>`;
 }
 
 function objectSlot(mission,state,index,iconFn,label='') {
@@ -5456,11 +5628,18 @@ function objectClockWorkspace(mission,state) {
   return `<div class="object-clock"><div class="object-clock-mission"><span>Вылет <b>${objectEscape(mission.visual.start)}</b></span><span>В пути <b>${objectEscape(mission.visual.duration)} минут</b></span></div><div class="object-clock-face" role="img" aria-label="Часы показывают ${time}">${numbers}<span class="object-clock-hand hour-hand hour" style="--hand-angle:${hour%12*30+minute*.5}deg"></span><span class="object-clock-hand minute-hand minute" style="--hand-angle:${minute*6}deg"></span><span class="object-clock-center"></span></div><p class="object-clock-day">Новогодняя ночь · время прибытия</p><output class="object-clock-readout" aria-live="polite" aria-label="Выбранное время прибытия">${time}</output><div class="object-clock-controls" role="group" aria-label="Передвинуть стрелки">${controls.map(([value,label,aria])=>`<button type="button" data-action="object-clock" data-value="${value}" data-focus="object-clock-${value}" aria-label="${aria}">${label}</button>`).join('')}</div></div>`;
 }
 
+function objectPuzzleSteps(mission,state) {
+  const assembled=state.filled===state.required&&(state.kind!=='clock'||!!state.selected);
+  const current=!state.opened?0:assembled?2:1;
+  const labels=['Прочитать',state.kind==='clock'?'Настроить':state.kind==='route'?'Проложить':'Собрать','Проверить'];
+  return `<ol class="puzzle-steps" aria-label="Как пройти загадку">${labels.map((label,index)=>`<li class="${index===current?'is-current':index<current?'is-done':''}"${index===current?' aria-current="step"':''}><span aria-hidden="true">${index<current?'✓':index+1}</span><b>${label}</b></li>`).join('')}</ol>`;
+}
+
 /** Rendered controls are the mechanic, rather than a second numeric answer form. */
 function renderObjectPuzzle(mission,progress,iconFn=()=> '') {
   const state=objectState(mission,progress); if(!state)return '';
-  const {kind}=state;
-  if(!state.opened) return `<section class="object-puzzle" data-object-kind="${kind}" aria-label="Письмо с заданием"><div class="object-letter"><span class="object-letter-label">Северная почта · лично тебе</span><button type="button" class="object-open-button" data-action="object-open" data-focus="object-open" aria-label="Открыть письмо Снегиря">${iconFn({kind:'envelope'})}<span class="object-seal" aria-hidden="true">С</span><span>Открыть письмо Снегиря</span></button><p class="object-letter-note">Снегирь оставил тебе поручение. Нажми на письмо, чтобы узнать, что нужно сделать.</p></div></section>`;
+  const {kind}=state,steps=objectPuzzleSteps(mission,state);
+  if(!state.opened) return `<section class="object-puzzle" data-object-kind="${kind}" aria-label="Письмо с заданием">${steps}<div class="object-letter"><span class="object-letter-label">Северная почта · лично тебе</span><button type="button" class="object-open-button" data-action="object-open" data-focus="object-open" aria-label="Открыть письмо Снегиря">${iconFn({kind:'envelope'})}<span class="object-seal" aria-hidden="true">С</span><span>Открыть письмо Снегиря</span></button><p class="object-letter-note">Снегирь оставил тебе поручение. Нажми на письмо, чтобы узнать, что нужно сделать.</p></div></section>`;
   const instructions={mailboxes:'Раскрой письма, прочитай приметы получателей и разнеси конверты по нужным домам. Можно перетащить письмо или выбрать его и нажать на ящик.',snowflake:'У каждого сгиба есть зеркальная пара. Отметь на большом листе четыре места, где окажутся отверстия после разворота.',clock:'Переведи стрелки с времени вылета на время прибытия. Кнопки двигают их на час, пять минут или одну минуту.',stamps:'Выбери штамп на столе и нажми на место под таким же оттиском. Можно перетаскивать штампы.',ornament:'Выбери подходящую игрушку и нажми на пустое место. Или перетащи её прямо на ветку.',assembly:mission.visual?.type==='torn'?'Соедини обрывки в правильном порядке. Выбери обрывок, затем его место на письме.':mission.visual?.type==='snowman'?'Собери снеговика снизу вверх. Выбери ком и поставь его на нужное место.':mission.visual?.type==='layers'?'Собери открытку по образцу. Выбери наклейку и её место в порядке слоёв.':'Расставь предметы по порядку: выбери предмет, затем место. Для перестановки можно перетаскивать.',route:'Управляй санями: нажимай на соседние клетки по маршруту из письма. Каждый ход — одна клетка.',cargo:'Переложи две посылки на сани. Выбери коробку, затем свободное место. Весы покажут общий вес.'};
   let workspace='';
   if(kind==='mailboxes')workspace=objectMailWorkspace(mission,state,iconFn);
@@ -5483,7 +5662,7 @@ function renderObjectPuzzle(mission,progress,iconFn=()=> '') {
   }
   const selected=state.items.find(item=>item.id===state.selected);
   const checkLabel=kind==='mailboxes'?'Доставить письма':kind==='snowflake'?'Развернуть снежинку':kind==='clock'?'Запустить новогодние часы':kind==='stamps'?'Поставить почтовую печать':kind==='ornament'?'Зажечь огни на ёлке':kind==='route'?'Отправить сани':kind==='cargo'?'Проверить загрузку':mission.visual?.type==='torn'?'Прочитать адрес':'Проверить работу';
-  return `<section class="object-puzzle" data-object-kind="${kind}" aria-label="Предметная загадка"><div class="object-letter is-open"><span class="object-letter-label">Письмо Снегиря открыто</span><p class="object-letter-note">${objectEscape(instructions[kind])}</p></div><div class="object-workspace">${workspace}</div><p class="object-status" id="object-status" role="status" aria-live="polite">${selected?'В руках: '+objectEscape(selected.label)+'. Нажми на нужное место.':state.kind==='clock'?'Выбрано время прибытия: '+objectClockText(state.slots)+'.':state.kind==='snowflake'?`Намечено отверстий: ${state.filled} из ${state.required}.`:state.kind==='mailboxes'?`Разнесено писем: ${state.filled} из ${state.required}.`:`Готово мест: ${state.filled} из ${state.size}.`}</p><div class="object-controls"><button type="button" class="button" data-action="object-check" data-focus="object-check">${checkLabel}</button><button type="button" class="text-button" data-action="object-undo" data-focus="object-undo" ${kind==='clock'?state.selected?'':'disabled':state.filled?'':'disabled'}>${kind==='clock'?'Отменить перевод':kind==='route'?'Шаг назад':kind==='snowflake'?'Убрать отверстие':'Убрать последний'}</button><button type="button" class="text-button" data-action="object-reset" data-focus="object-reset">Собрать заново</button></div></section>`;
+  return `<section class="object-puzzle" data-object-kind="${kind}" aria-label="Предметная загадка">${steps}<div class="object-letter is-open"><span class="object-letter-label">Письмо Снегиря открыто</span><p class="object-letter-note">${objectEscape(instructions[kind])}</p></div><div class="object-workspace">${workspace}</div><p class="object-status" id="object-status" role="status" aria-live="polite">${selected?'В руках: '+objectEscape(selected.label)+'. Нажми на нужное место.':state.kind==='clock'?'Выбрано время прибытия: '+objectClockText(state.slots)+'.':state.kind==='snowflake'?`Намечено отверстий: ${state.filled} из ${state.required}.`:state.kind==='mailboxes'?`Разнесено писем: ${state.filled} из ${state.required}.`:`Готово мест: ${state.filled} из ${state.size}.`}</p><div class="object-controls"><button type="button" class="button" data-action="object-check" data-focus="object-check">${checkLabel}</button><button type="button" class="text-button" data-action="object-undo" data-focus="object-undo" ${kind==='clock'?state.selected?'':'disabled':state.filled||state.history.length?'':'disabled'}>${kind==='clock'?'Отменить перевод':kind==='route'?'Шаг назад':kind==='snowflake'?'Убрать отверстие':'Отменить ход'}</button><button type="button" class="text-button" data-action="object-reset" data-focus="object-reset">Собрать заново</button></div></section>`;
 }
 
 /** Mouse/touch dragging is optional: the same visible buttons always support taps and keys. */
@@ -5567,6 +5746,20 @@ const chapterBook=[
 ];
 function chapterSolved(missions,progress){return ['treasure','done'].includes(progress?.phase)?missions.length:Math.min(missions.length,Math.max(0,(progress?.index||0)+(progress?.phase==='find'?1:0)));}
 function chapterFound(missions,progress){const solved=chapterSolved(missions,progress);return chapterBook.map((_,stage)=>missions.some(m=>m.station?.index===stage)&&missions.every((m,i)=>m.station?.index!==stage||i<solved));}
+
+/** A native disclosure keeps the town available without putting it before every mobile task. */
+function questOverview(missions,progress,content,{expanded=true,postal=true}={}){
+  const list=Array.isArray(missions)?missions:[];
+  const index=Math.max(0,Math.min(list.length-1,Number.isInteger(progress?.index)?progress.index:0));
+  const completed=['treasure','done'].includes(progress?.phase);
+  const station=completed?'Маршрут пройден':list[index]?.station?.title||'Новогодний городок';
+  const found=postal?chapterFound(list,progress).filter(Boolean).length:chapterSolved(list,progress);
+  const total=postal?4:list.length;
+  const label=postal?'фрагментов':'загадок';
+  const story=list[index]?.station?.story;
+  const note=story?`<section class="overview-story"><b>Записка Снегиря</b><p>${chapterEscape(story)}</p></section>`:'';
+  return `<details class="quest-overview" data-quest-overview${expanded?' open':''}><summary class="quest-overview-summary"><span class="overview-station">${chapterEscape(station)}</span><span class="overview-progress">${found} из ${total} ${label}</span><span class="overview-action">Городок и маршрут</span></summary><div class="quest-overview-content">${content}${note}</div></details>`;
+}
 
 /** Story panels derive only from completed missions, never from a future answer or gift location. */
 function questChapter(missions,progress){
@@ -5812,7 +6005,7 @@ function createSantaPlayer({root,speech=globalThis.speechSynthesis,Utterance=glo
 const app = document.querySelector('#app');
 document.body.classList.add('winter-ui');
 const printRoot = document.querySelector('#print-root');
-const RELEASE = { version: '1.19.0-beta.1', feedbackUrl: 'https://t.me/sfycus' };
+const RELEASE = { version: '1.20.0-beta.1', feedbackUrl: 'https://t.me/sfycus' };
 const IS_PURCHASED = document.body.dataset.sales === 'full';
 const IS_SHARED = document.body.dataset.shared === 'true';
 const DRAFT_KEY = 'bureau:draft:v1';
@@ -6292,7 +6485,7 @@ function performObjectAction(target){
   if(result.feedback&&feedback){feedback.textContent=result.feedback;if(data.action==='object-check')feedback.focus();}
   if(!result.correct&&data.action!=='object-check'){
     const control=result.focus?document.querySelector(`[data-focus="${result.focus}"]`):null;
-    if(control)control.focus({preventScroll:true});else restoreTaskFocus({dataset:data});
+    if(control){control.focus({preventScroll:true});if(data.action==='object-open')control.scrollIntoView?.({block:'nearest',behavior:'auto'});}else restoreTaskFocus({dataset:data});
   }
 }
 const santaPlayer=createSantaPlayer({root:app,onBeforePlay(){questReader.stop();},onChange(){syncSantaAudio();}});
@@ -6320,7 +6513,7 @@ function gameFrame(content) {
   const audio=`<div id="quest-audio" class="quest-audio">${holidayAudioControls(questAudio.state())}</div>`;
   const passport=quest.config.edition===3&&storybook?winterPassport(quest.missions,solved):'';
   const desk=`${topline}${content}<p class="game-caption">${caption}</p>`;
-  const world=`${holidayDecoratedWorld(quest.missions,progress)}${quest.config.edition===3?questChapter(quest.missions,progress):''}${passport}${audio}`;
+  const world=`${questOverview(quest.missions,progress,`${holidayDecoratedWorld(quest.missions,progress)}${quest.config.edition===3?questChapter(quest.missions,progress):''}${passport}`,{expanded:!globalThis.matchMedia?.('(max-width:900px)')?.matches,postal:quest.config.edition===3})}${audio}`;
   const main=storybook?`<div class="adventure-layout"><aside class="adventure-world">${world}</aside><section class="adventure-desk">${desk}</section></div>`:`${audio}${desk}`;
   const motionState=questMotion.state(), motionOn=motionState.enabled&&!motionState.reduced;
   const header=`<div><span class="game-wordmark">Бюро находок</span>${isDemo?`<span class="game-demo">${quest.adventure?'Приключение · 8 поручений · 10+':'Демо · 4 задания'}</span>`:''}<span class="game-build">${RELEASE.version.replace('-beta.1','')}</span></div><div class="game-tools"><button class="game-tool" data-action="reading-size" aria-pressed="${largeReading}">${largeReading?'Обычный текст':'Крупный текст'}</button><button class="game-tool motion-toggle" data-action="motion-toggle" aria-pressed="${motionOn}" aria-label="${motionOn?'Выключить анимацию':'Включить анимацию'}">Анимация</button><button class="game-tool" data-action="game-help">Как играть</button>${progress.phase!=='done'?'<button class="game-tool" data-action="pause">Пауза</button>':''}</div>`;
@@ -6331,10 +6524,13 @@ function gameFrame(content) {
     if(app.dataset.worldView!==worldKey)liveWorld.innerHTML=world;
     app.querySelector('.game-header').innerHTML=header;
   }else{
-    app.innerHTML=`${!storageAvailable?'<div class="storage-notice">Сохранение доступно только в этой вкладке. Не закрывайте и не обновляйте вкладку.</div>':''}<div class="game-shell ${storybook?'storybook-game':''}">${storybook?decorMarkup('game'):''}<div class="snowfall" aria-hidden="true"><i></i><i></i><i></i></div><header class="game-header">${header}</header><main class="game-main">${main}</main></div>`;
+    app.innerHTML=`<div id="game-storage-status" role="status" aria-live="polite"></div><div class="game-shell ${storybook?'storybook-game':''}">${storybook?decorMarkup('game'):''}<div class="snowfall" aria-hidden="true"><i></i><i></i><i></i></div><header class="game-header">${header}</header><main class="game-main">${main}</main></div>`;
   }
   if(app.dataset.worldView!==worldKey)app.querySelector('.quest-scene')?.classList.add('scene-arriving');
   app.dataset.questView=viewKey;app.dataset.worldView=worldKey;
+  const storageStatus=app.querySelector('#game-storage-status');
+  const storageNotice=storageAvailable?'':'<div class="storage-notice">Сохранение доступно только в этой вкладке. Не закрывайте и не обновляйте вкладку.</div>';
+  if(storageStatus&&storageStatus.innerHTML!==storageNotice)storageStatus.innerHTML=storageNotice;
   document.querySelector('.game-card h1, .game-card h2')?.setAttribute('tabindex','-1');
   syncQuestSoundscape();
 }
@@ -6369,7 +6565,11 @@ function renderGame(focus=false) {
     gameFrame(`<article class="game-card ending">${winter?renderSantaFinale({name:quest.config.name,completedCount:quest.missions.length,postal:holiday}):''}<div class="success-ribbon" aria-hidden="true">✦ ✦ ✦</div><span class="eyebrow">${screen?'Все загадки разгаданы':'Все тайники найдены'}</span><h1>${escape(quest.config.name)},<br>подарок нашёлся!</h1><p class="game-prompt">${escape(quest.ending)}</p>${completionSummary(quest.missions,progress)}<div class="certificate-line"></div><button class="button" data-action="certificate">Распечатать диплом</button>${!IS_SHARED?'<button class="button paper next-adventure" data-action="new-quest">Подготовить новый квест</button>':''}<button class="hint-button" data-action="home" style="display:block;margin:15px auto 0">На главную</button></article>`);
   }
   syncReaderControls(questReader.state(),questReader.kind());
-  if(focus){window.scrollTo(0,0);document.querySelector('.game-card h1, .game-card h2')?.focus({preventScroll:true});}
+  if(focus){
+    const heading=document.querySelector('.game-card h1, .game-card h2');
+    heading?.focus({preventScroll:true});
+    (heading?.closest?.('.game-card')||heading)?.scrollIntoView?.({block:'start',behavior:'auto'});
+  }
 }
 function showError(message){shell(`<main class="empty-state"><span class="eyebrow red">Не получилось открыть квест</span><h1>Кажется, потерялась часть карты</h1><p>${escape(message)}</p><button class="button" data-action="home">На главную</button></main>`);}
 function route() {

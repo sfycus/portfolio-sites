@@ -8,6 +8,20 @@ const chapterBook=[
 function chapterSolved(missions,progress){return ['treasure','done'].includes(progress?.phase)?missions.length:Math.min(missions.length,Math.max(0,(progress?.index||0)+(progress?.phase==='find'?1:0)));}
 function chapterFound(missions,progress){const solved=chapterSolved(missions,progress);return chapterBook.map((_,stage)=>missions.some(m=>m.station?.index===stage)&&missions.every((m,i)=>m.station?.index!==stage||i<solved));}
 
+/** A native disclosure keeps the town available without putting it before every mobile task. */
+export function questOverview(missions,progress,content,{expanded=true,postal=true}={}){
+  const list=Array.isArray(missions)?missions:[];
+  const index=Math.max(0,Math.min(list.length-1,Number.isInteger(progress?.index)?progress.index:0));
+  const completed=['treasure','done'].includes(progress?.phase);
+  const station=completed?'Маршрут пройден':list[index]?.station?.title||'Новогодний городок';
+  const found=postal?chapterFound(list,progress).filter(Boolean).length:chapterSolved(list,progress);
+  const total=postal?4:list.length;
+  const label=postal?'фрагментов':'загадок';
+  const story=list[index]?.station?.story;
+  const note=story?`<section class="overview-story"><b>Записка Снегиря</b><p>${chapterEscape(story)}</p></section>`:'';
+  return `<details class="quest-overview" data-quest-overview${expanded?' open':''}><summary class="quest-overview-summary"><span class="overview-station">${chapterEscape(station)}</span><span class="overview-progress">${found} из ${total} ${label}</span><span class="overview-action">Городок и маршрут</span></summary><div class="quest-overview-content">${content}${note}</div></details>`;
+}
+
 /** Story panels derive only from completed missions, never from a future answer or gift location. */
 export function questChapter(missions,progress){
   const mission=missions?.[progress?.index||0];if(!mission?.station)return '';

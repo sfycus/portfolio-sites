@@ -1,17 +1,17 @@
-import { LOCATIONS, AGE_GROUPS, THEMES, validateConfig, encodeConfig, decodeConfig, createQuest, createAdventureDemo } from './engine.js?v=1.19.0-beta.1';
-import { cardCodes, freshProgress, readProgress, answerMission, confirmCard, continueScreenQuest, attemptMission, solveWithHelp, isHintOpen, toggleHint, puzzleInput, setPuzzleInput, undoPuzzleInput, attemptTask } from './flow.js?v=1.19.0-beta.1';
-import { createHolidayAudio, holidayAudioControls } from './audio.js?v=1.19.0-beta.1';
-import { objectKind, objectState, renderObjectPuzzle, applyObjectAction, createObjectDrag } from './objects.js?v=1.19.0-beta.1';
-import { questChapter, questChapterTransition, questInventory, questStoryBrief } from './story.js?v=1.19.0-beta.1';
-import { decorMarkup } from './decor.js?v=1.19.0-beta.1';
-import { renderSantaFinale, createSantaPlayer } from './santa.js?v=1.19.0-beta.1';
-import { createQuestMotion } from './motion.js?v=1.19.0-beta.1';
-import { holidayStage, holidayWorld, holidayWorkbench, stationReward } from './stage.js?v=1.19.0-beta.1';
+import { LOCATIONS, AGE_GROUPS, THEMES, validateConfig, encodeConfig, decodeConfig, createQuest, createAdventureDemo } from './engine.js?v=1.20.0-beta.1';
+import { cardCodes, freshProgress, readProgress, answerMission, confirmCard, continueScreenQuest, attemptMission, solveWithHelp, isHintOpen, toggleHint, puzzleInput, setPuzzleInput, undoPuzzleInput, attemptTask } from './flow.js?v=1.20.0-beta.1';
+import { createHolidayAudio, holidayAudioControls } from './audio.js?v=1.20.0-beta.1';
+import { objectKind, objectState, renderObjectPuzzle, applyObjectAction, createObjectDrag } from './objects.js?v=1.20.0-beta.1';
+import { questOverview, questChapter, questChapterTransition, questInventory, questStoryBrief } from './story.js?v=1.20.0-beta.1';
+import { decorMarkup } from './decor.js?v=1.20.0-beta.1';
+import { renderSantaFinale, createSantaPlayer } from './santa.js?v=1.20.0-beta.1';
+import { createQuestMotion } from './motion.js?v=1.20.0-beta.1';
+import { holidayStage, holidayWorld, holidayWorkbench, stationReward } from './stage.js?v=1.20.0-beta.1';
 
 const app = document.querySelector('#app');
 document.body.classList.add('winter-ui');
 const printRoot = document.querySelector('#print-root');
-const RELEASE = { version: '1.19.0-beta.1', feedbackUrl: 'https://t.me/sfycus' };
+const RELEASE = { version: '1.20.0-beta.1', feedbackUrl: 'https://t.me/sfycus' };
 const IS_PURCHASED = document.body.dataset.sales === 'full';
 const IS_SHARED = document.body.dataset.shared === 'true';
 const DRAFT_KEY = 'bureau:draft:v1';
@@ -491,7 +491,7 @@ function performObjectAction(target){
   if(result.feedback&&feedback){feedback.textContent=result.feedback;if(data.action==='object-check')feedback.focus();}
   if(!result.correct&&data.action!=='object-check'){
     const control=result.focus?document.querySelector(`[data-focus="${result.focus}"]`):null;
-    if(control)control.focus({preventScroll:true});else restoreTaskFocus({dataset:data});
+    if(control){control.focus({preventScroll:true});if(data.action==='object-open')control.scrollIntoView?.({block:'nearest',behavior:'auto'});}else restoreTaskFocus({dataset:data});
   }
 }
 const santaPlayer=createSantaPlayer({root:app,onBeforePlay(){questReader.stop();},onChange(){syncSantaAudio();}});
@@ -519,7 +519,7 @@ function gameFrame(content) {
   const audio=`<div id="quest-audio" class="quest-audio">${holidayAudioControls(questAudio.state())}</div>`;
   const passport=quest.config.edition===3&&storybook?winterPassport(quest.missions,solved):'';
   const desk=`${topline}${content}<p class="game-caption">${caption}</p>`;
-  const world=`${holidayDecoratedWorld(quest.missions,progress)}${quest.config.edition===3?questChapter(quest.missions,progress):''}${passport}${audio}`;
+  const world=`${questOverview(quest.missions,progress,`${holidayDecoratedWorld(quest.missions,progress)}${quest.config.edition===3?questChapter(quest.missions,progress):''}${passport}`,{expanded:!globalThis.matchMedia?.('(max-width:900px)')?.matches,postal:quest.config.edition===3})}${audio}`;
   const main=storybook?`<div class="adventure-layout"><aside class="adventure-world">${world}</aside><section class="adventure-desk">${desk}</section></div>`:`${audio}${desk}`;
   const motionState=questMotion.state(), motionOn=motionState.enabled&&!motionState.reduced;
   const header=`<div><span class="game-wordmark">Бюро находок</span>${isDemo?`<span class="game-demo">${quest.adventure?'Приключение · 8 поручений · 10+':'Демо · 4 задания'}</span>`:''}<span class="game-build">${RELEASE.version.replace('-beta.1','')}</span></div><div class="game-tools"><button class="game-tool" data-action="reading-size" aria-pressed="${largeReading}">${largeReading?'Обычный текст':'Крупный текст'}</button><button class="game-tool motion-toggle" data-action="motion-toggle" aria-pressed="${motionOn}" aria-label="${motionOn?'Выключить анимацию':'Включить анимацию'}">Анимация</button><button class="game-tool" data-action="game-help">Как играть</button>${progress.phase!=='done'?'<button class="game-tool" data-action="pause">Пауза</button>':''}</div>`;
@@ -530,10 +530,13 @@ function gameFrame(content) {
     if(app.dataset.worldView!==worldKey)liveWorld.innerHTML=world;
     app.querySelector('.game-header').innerHTML=header;
   }else{
-    app.innerHTML=`${!storageAvailable?'<div class="storage-notice">Сохранение доступно только в этой вкладке. Не закрывайте и не обновляйте вкладку.</div>':''}<div class="game-shell ${storybook?'storybook-game':''}">${storybook?decorMarkup('game'):''}<div class="snowfall" aria-hidden="true"><i></i><i></i><i></i></div><header class="game-header">${header}</header><main class="game-main">${main}</main></div>`;
+    app.innerHTML=`<div id="game-storage-status" role="status" aria-live="polite"></div><div class="game-shell ${storybook?'storybook-game':''}">${storybook?decorMarkup('game'):''}<div class="snowfall" aria-hidden="true"><i></i><i></i><i></i></div><header class="game-header">${header}</header><main class="game-main">${main}</main></div>`;
   }
   if(app.dataset.worldView!==worldKey)app.querySelector('.quest-scene')?.classList.add('scene-arriving');
   app.dataset.questView=viewKey;app.dataset.worldView=worldKey;
+  const storageStatus=app.querySelector('#game-storage-status');
+  const storageNotice=storageAvailable?'':'<div class="storage-notice">Сохранение доступно только в этой вкладке. Не закрывайте и не обновляйте вкладку.</div>';
+  if(storageStatus&&storageStatus.innerHTML!==storageNotice)storageStatus.innerHTML=storageNotice;
   document.querySelector('.game-card h1, .game-card h2')?.setAttribute('tabindex','-1');
   syncQuestSoundscape();
 }
@@ -568,7 +571,11 @@ function renderGame(focus=false) {
     gameFrame(`<article class="game-card ending">${winter?renderSantaFinale({name:quest.config.name,completedCount:quest.missions.length,postal:holiday}):''}<div class="success-ribbon" aria-hidden="true">✦ ✦ ✦</div><span class="eyebrow">${screen?'Все загадки разгаданы':'Все тайники найдены'}</span><h1>${escape(quest.config.name)},<br>подарок нашёлся!</h1><p class="game-prompt">${escape(quest.ending)}</p>${completionSummary(quest.missions,progress)}<div class="certificate-line"></div><button class="button" data-action="certificate">Распечатать диплом</button>${!IS_SHARED?'<button class="button paper next-adventure" data-action="new-quest">Подготовить новый квест</button>':''}<button class="hint-button" data-action="home" style="display:block;margin:15px auto 0">На главную</button></article>`);
   }
   syncReaderControls(questReader.state(),questReader.kind());
-  if(focus){window.scrollTo(0,0);document.querySelector('.game-card h1, .game-card h2')?.focus({preventScroll:true});}
+  if(focus){
+    const heading=document.querySelector('.game-card h1, .game-card h2');
+    heading?.focus({preventScroll:true});
+    (heading?.closest?.('.game-card')||heading)?.scrollIntoView?.({block:'start',behavior:'auto'});
+  }
 }
 function showError(message){shell(`<main class="empty-state"><span class="eyebrow red">Не получилось открыть квест</span><h1>Кажется, потерялась часть карты</h1><p>${escape(message)}</p><button class="button" data-action="home">На главную</button></main>`);}
 function route() {

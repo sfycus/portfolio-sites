@@ -1,6 +1,8 @@
 import { puzzleInput, setPuzzleInput, attemptTask, attemptMission } from './flow.js';
 
 const objectEscape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const objectUndoKinds=new Set(['stamps','assembly','cargo','mailboxes','ornament']);
+const objectUndoLimit=24;
 
 /** The pictured evidence chooses the mechanic; no answer metadata is used. */
 export function objectKind(mission) {
@@ -81,11 +83,12 @@ export function objectState(mission,progress) {
   const selected=kind==='clock'?(/^undo-?(?:1|5|60)$/.test(saved?.selected||'')?saved.selected:''):typeof saved?.selected==='string'&&items.some(item=>item.id===saved.selected)?saved.selected:'';
   const filled=slots.filter(Boolean).length,required=kind==='mailboxes'?items.length:size;
   const revealed=kind==='mailboxes'?[...new Set((Array.isArray(saved?.revealed)?saved.revealed:[]).filter(id=>items.some(item=>item.id===id)))].slice(0,3):[];
+  const history=objectUndoKinds.has(kind)&&Array.isArray(saved?.history)?saved.history.slice(-objectUndoLimit).filter(row=>Array.isArray(row)&&row.length===size&&row.every(id=>id===''||typeof id==='string'&&items.some(item=>item.id===id))&&(kind==='stamps'||new Set(row.filter(Boolean)).size===row.filter(Boolean).length)).map(row=>[...row]):[];
   const legacyClock=kind==='clock'&&typeof puzzleInput(mission,progress)==='string'&&puzzleInput(mission,progress).length===4;
-  return {kind,items,size,required,slots,selected,filled,revealed,opened:saved?saved.opened===true:kind==='clock'?legacyClock:filled>0};
+  return {kind,items,size,required,slots,selected,filled,revealed,history,opened:saved?saved.opened===true:kind==='clock'?legacyClock:filled>0};
 }
 function objectWithState(quest,progress,state) {
-  const sceneState={index:progress.index,opened:state.opened,selected:state.selected,slots:[...state.slots],...(state.kind==='mailboxes'?{revealed:[...state.revealed]}:{})};
+  const sceneState={index:progress.index,opened:state.opened,selected:state.selected,slots:[...state.slots],...(state.kind==='mailboxes'?{revealed:[...state.revealed]}:{}),...(state.history.length?{history:state.history.map(row=>[...row])}:{})};
   let next={...progress,sceneState};
   if(state.kind==='ornament'||state.kind==='snowflake'||state.kind==='mailboxes'&&!quest.missions[progress.index].interaction)return next;
   let value;
@@ -98,10 +101,14 @@ function objectWithState(quest,progress,state) {
   else value=state.slots.filter(Boolean);
   return setPuzzleInput(quest,next,value);
 }
+function objectEdit(state,next) {
+  if(!objectUndoKinds.has(state.kind)||state.slots.every((id,index)=>id===next.slots[index]))return next;
+  return {...next,history:[...state.history.map(row=>[...row]),[...state.slots]].slice(-objectUndoLimit)};
+}
 function objectPlace(state,id,slot) {
   const next={...state,slots:[...state.slots],selected:''};
   if(state.kind!=='stamps') {const previous=state.slots.indexOf(id);if(previous>=0&&previous!==slot)next.slots[previous]=state.slots[slot];}
-  next.slots[slot]=id;return next;
+  next.slots[slot]=id;return objectEdit(state,next);
 }
 function objectIncorrectPattern(quest,progress,mission) {
   const tried=progress.mistakes?.[progress.index]||[];
@@ -131,12 +138,13 @@ export function applyObjectAction(quest,progress,{action,value,slot}={}) {
     } else result=attemptTask(quest,prepared);
     return {handled:true,...result,feedback:result.correct?'':result.incomplete?'Сначала собери ответ целиком.':state.kind==='clock'?'Проверь, сколько минут осталось до полуночи и сколько займёт полёт после неё.':state.kind==='snowflake'?'Пока отверстия не совпадают после двух сгибов. Каждый сгиб отражает отверстие как зеркало.':'Пока не сходится. Переставь предметы или открой подсказку.'};
   }
-  if(action==='object-reset')return reply({...state,slots:state.kind==='clock'?objectClockSlots(objectClockStart(mission)):Array(state.size).fill(''),selected:''},state.kind==='clock'?'Вернули время вылета.':'Можно собрать заново.',firstFocus);
+  if(action==='object-reset')return reply({...state,slots:state.kind==='clock'?objectClockSlots(objectClockStart(mission)):Array(state.size).fill(''),selected:'',history:[]},state.kind==='clock'?'Вернули время вылета.':'Можно собрать заново.',firstFocus);
   if(action==='object-undo') {
     if(state.kind==='clock') {
       if(!state.selected)return {handled:true,progress,feedback:'Сначала передвинь стрелки.'};
       const delta=Number(state.selected.slice(4));return reply({...state,slots:objectClockSlots(objectClockTotal(state.slots)-delta),selected:''},'Последний перевод стрелок отменён.',firstFocus);
     }
+    if(state.history.length){const slots=[...state.history.at(-1)];return reply({...state,slots,selected:'',history:state.history.slice(0,-1)},'Последнее действие отменено.');}
     const slots=[...state.slots],last=slots.reduce((found,id,index)=>id?index:found,-1);if(last>=0)slots[last]='';
     return reply({...state,slots,selected:''},last>=0?'Последний предмет возвращён на стол.':'На столе пока ничего не собрано.');
   }
@@ -177,7 +185,7 @@ export function applyObjectAction(quest,progress,{action,value,slot}={}) {
   }
   const targetSlot=typeof slot==='number'?slot:/^\d$/.test(String(slot))?Number(slot):-1;
   if(!Number.isInteger(targetSlot)||targetSlot<0||targetSlot>=state.size)return {handled:true,progress};
-  if(action==='object-remove') {const slots=[...state.slots];slots[targetSlot]='';return reply({...state,slots,selected:''},'Предмет возвращён на стол.',`object-slot-${targetSlot}`);}
+  if(action==='object-remove') {const slots=[...state.slots];slots[targetSlot]='';return reply(objectEdit(state,{...state,slots,selected:''}),'Предмет возвращён на стол.',`object-slot-${targetSlot}`);}
   const itemId=action==='object-place'?value:state.selected;
   if(!itemId) {
     const occupied=state.slots[targetSlot];if(occupied)return reply({...state,selected:occupied},'Предмет выбран. Нажми на другое место, чтобы переставить его.',`object-slot-${targetSlot}`);
@@ -191,7 +199,8 @@ export function applyObjectAction(quest,progress,{action,value,slot}={}) {
 function objectToken(item,state,iconFn) {
   const selected=state.selected===item.id, placed=state.slots.includes(item.id);
   const value=state.kind==='stamps'?`<span class="object-token-value">${objectEscape(item.value)}</span>`:'';
-  return `<button type="button" class="object-token${selected?' object-picked':''}${placed?' object-used':''}" data-action="object-select" data-object-item="${objectEscape(item.id)}" data-value="${objectEscape(item.id)}" data-focus="object-item-${objectEscape(item.id)}" aria-pressed="${selected}" aria-label="Взять: ${objectEscape(item.label)}${state.kind==='stamps'?', номер '+objectEscape(item.value):''}"><span class="object-token-symbol">${iconFn(item)}</span>${value}<span class="object-token-label">${objectEscape(item.label)}</span>${placed&&state.kind!=='stamps'?'<small>Уже на месте</small>':''}</button>`;
+  const label=state.kind==='mailboxes'?(selected?`${item.label} в руках`:`Взять ${item.label.toLocaleLowerCase('ru')}`):item.label;
+  return `<button type="button" class="object-token${selected?' object-picked':''}${placed?' object-used':''}" data-action="object-select" data-object-item="${objectEscape(item.id)}" data-value="${objectEscape(item.id)}" data-focus="object-item-${objectEscape(item.id)}" aria-pressed="${selected}" aria-label="Взять: ${objectEscape(item.label)}${state.kind==='stamps'?', номер '+objectEscape(item.value):''}"><span class="object-token-symbol">${iconFn(item)}</span>${value}<span class="object-token-label">${objectEscape(label)}</span>${placed&&state.kind!=='stamps'?'<small>Уже на месте</small>':''}</button>`;
 }
 
 function objectSlot(mission,state,index,iconFn,label='') {
@@ -233,11 +242,18 @@ function objectClockWorkspace(mission,state) {
   return `<div class="object-clock"><div class="object-clock-mission"><span>Вылет <b>${objectEscape(mission.visual.start)}</b></span><span>В пути <b>${objectEscape(mission.visual.duration)} минут</b></span></div><div class="object-clock-face" role="img" aria-label="Часы показывают ${time}">${numbers}<span class="object-clock-hand hour-hand hour" style="--hand-angle:${hour%12*30+minute*.5}deg"></span><span class="object-clock-hand minute-hand minute" style="--hand-angle:${minute*6}deg"></span><span class="object-clock-center"></span></div><p class="object-clock-day">Новогодняя ночь · время прибытия</p><output class="object-clock-readout" aria-live="polite" aria-label="Выбранное время прибытия">${time}</output><div class="object-clock-controls" role="group" aria-label="Передвинуть стрелки">${controls.map(([value,label,aria])=>`<button type="button" data-action="object-clock" data-value="${value}" data-focus="object-clock-${value}" aria-label="${aria}">${label}</button>`).join('')}</div></div>`;
 }
 
+function objectPuzzleSteps(mission,state) {
+  const assembled=state.filled===state.required&&(state.kind!=='clock'||!!state.selected);
+  const current=!state.opened?0:assembled?2:1;
+  const labels=['Прочитать',state.kind==='clock'?'Настроить':state.kind==='route'?'Проложить':'Собрать','Проверить'];
+  return `<ol class="puzzle-steps" aria-label="Как пройти загадку">${labels.map((label,index)=>`<li class="${index===current?'is-current':index<current?'is-done':''}"${index===current?' aria-current="step"':''}><span aria-hidden="true">${index<current?'✓':index+1}</span><b>${label}</b></li>`).join('')}</ol>`;
+}
+
 /** Rendered controls are the mechanic, rather than a second numeric answer form. */
 export function renderObjectPuzzle(mission,progress,iconFn=()=> '') {
   const state=objectState(mission,progress); if(!state)return '';
-  const {kind}=state;
-  if(!state.opened) return `<section class="object-puzzle" data-object-kind="${kind}" aria-label="Письмо с заданием"><div class="object-letter"><span class="object-letter-label">Северная почта · лично тебе</span><button type="button" class="object-open-button" data-action="object-open" data-focus="object-open" aria-label="Открыть письмо Снегиря">${iconFn({kind:'envelope'})}<span class="object-seal" aria-hidden="true">С</span><span>Открыть письмо Снегиря</span></button><p class="object-letter-note">Снегирь оставил тебе поручение. Нажми на письмо, чтобы узнать, что нужно сделать.</p></div></section>`;
+  const {kind}=state,steps=objectPuzzleSteps(mission,state);
+  if(!state.opened) return `<section class="object-puzzle" data-object-kind="${kind}" aria-label="Письмо с заданием">${steps}<div class="object-letter"><span class="object-letter-label">Северная почта · лично тебе</span><button type="button" class="object-open-button" data-action="object-open" data-focus="object-open" aria-label="Открыть письмо Снегиря">${iconFn({kind:'envelope'})}<span class="object-seal" aria-hidden="true">С</span><span>Открыть письмо Снегиря</span></button><p class="object-letter-note">Снегирь оставил тебе поручение. Нажми на письмо, чтобы узнать, что нужно сделать.</p></div></section>`;
   const instructions={mailboxes:'Раскрой письма, прочитай приметы получателей и разнеси конверты по нужным домам. Можно перетащить письмо или выбрать его и нажать на ящик.',snowflake:'У каждого сгиба есть зеркальная пара. Отметь на большом листе четыре места, где окажутся отверстия после разворота.',clock:'Переведи стрелки с времени вылета на время прибытия. Кнопки двигают их на час, пять минут или одну минуту.',stamps:'Выбери штамп на столе и нажми на место под таким же оттиском. Можно перетаскивать штампы.',ornament:'Выбери подходящую игрушку и нажми на пустое место. Или перетащи её прямо на ветку.',assembly:mission.visual?.type==='torn'?'Соедини обрывки в правильном порядке. Выбери обрывок, затем его место на письме.':mission.visual?.type==='snowman'?'Собери снеговика снизу вверх. Выбери ком и поставь его на нужное место.':mission.visual?.type==='layers'?'Собери открытку по образцу. Выбери наклейку и её место в порядке слоёв.':'Расставь предметы по порядку: выбери предмет, затем место. Для перестановки можно перетаскивать.',route:'Управляй санями: нажимай на соседние клетки по маршруту из письма. Каждый ход — одна клетка.',cargo:'Переложи две посылки на сани. Выбери коробку, затем свободное место. Весы покажут общий вес.'};
   let workspace='';
   if(kind==='mailboxes')workspace=objectMailWorkspace(mission,state,iconFn);
@@ -260,7 +276,7 @@ export function renderObjectPuzzle(mission,progress,iconFn=()=> '') {
   }
   const selected=state.items.find(item=>item.id===state.selected);
   const checkLabel=kind==='mailboxes'?'Доставить письма':kind==='snowflake'?'Развернуть снежинку':kind==='clock'?'Запустить новогодние часы':kind==='stamps'?'Поставить почтовую печать':kind==='ornament'?'Зажечь огни на ёлке':kind==='route'?'Отправить сани':kind==='cargo'?'Проверить загрузку':mission.visual?.type==='torn'?'Прочитать адрес':'Проверить работу';
-  return `<section class="object-puzzle" data-object-kind="${kind}" aria-label="Предметная загадка"><div class="object-letter is-open"><span class="object-letter-label">Письмо Снегиря открыто</span><p class="object-letter-note">${objectEscape(instructions[kind])}</p></div><div class="object-workspace">${workspace}</div><p class="object-status" id="object-status" role="status" aria-live="polite">${selected?'В руках: '+objectEscape(selected.label)+'. Нажми на нужное место.':state.kind==='clock'?'Выбрано время прибытия: '+objectClockText(state.slots)+'.':state.kind==='snowflake'?`Намечено отверстий: ${state.filled} из ${state.required}.`:state.kind==='mailboxes'?`Разнесено писем: ${state.filled} из ${state.required}.`:`Готово мест: ${state.filled} из ${state.size}.`}</p><div class="object-controls"><button type="button" class="button" data-action="object-check" data-focus="object-check">${checkLabel}</button><button type="button" class="text-button" data-action="object-undo" data-focus="object-undo" ${kind==='clock'?state.selected?'':'disabled':state.filled?'':'disabled'}>${kind==='clock'?'Отменить перевод':kind==='route'?'Шаг назад':kind==='snowflake'?'Убрать отверстие':'Убрать последний'}</button><button type="button" class="text-button" data-action="object-reset" data-focus="object-reset">Собрать заново</button></div></section>`;
+  return `<section class="object-puzzle" data-object-kind="${kind}" aria-label="Предметная загадка">${steps}<div class="object-letter is-open"><span class="object-letter-label">Письмо Снегиря открыто</span><p class="object-letter-note">${objectEscape(instructions[kind])}</p></div><div class="object-workspace">${workspace}</div><p class="object-status" id="object-status" role="status" aria-live="polite">${selected?'В руках: '+objectEscape(selected.label)+'. Нажми на нужное место.':state.kind==='clock'?'Выбрано время прибытия: '+objectClockText(state.slots)+'.':state.kind==='snowflake'?`Намечено отверстий: ${state.filled} из ${state.required}.`:state.kind==='mailboxes'?`Разнесено писем: ${state.filled} из ${state.required}.`:`Готово мест: ${state.filled} из ${state.size}.`}</p><div class="object-controls"><button type="button" class="button" data-action="object-check" data-focus="object-check">${checkLabel}</button><button type="button" class="text-button" data-action="object-undo" data-focus="object-undo" ${kind==='clock'?state.selected?'':'disabled':state.filled||state.history.length?'':'disabled'}>${kind==='clock'?'Отменить перевод':kind==='route'?'Шаг назад':kind==='snowflake'?'Убрать отверстие':'Отменить ход'}</button><button type="button" class="text-button" data-action="object-reset" data-focus="object-reset">Собрать заново</button></div></section>`;
 }
 
 /** Mouse/touch dragging is optional: the same visible buttons always support taps and keys. */
