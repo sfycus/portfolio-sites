@@ -1,17 +1,17 @@
-import { LOCATIONS, AGE_GROUPS, THEMES, validateConfig, encodeConfig, decodeConfig, createQuest, createAdventureDemo } from './engine.js?v=1.21.0-beta.1';
-import { cardCodes, freshProgress, readProgress, answerMission, confirmCard, continueScreenQuest, attemptMission, solveWithHelp, isHintOpen, toggleHint, puzzleInput, setPuzzleInput, undoPuzzleInput, attemptTask } from './flow.js?v=1.21.0-beta.1';
-import { createHolidayAudio, holidayAudioControls } from './audio.js?v=1.21.0-beta.1';
-import { objectKind, objectState, renderObjectPuzzle, applyObjectAction, createObjectDrag } from './objects.js?v=1.21.0-beta.1';
-import { questOverview, questChapter, questChapterTransition, questInventory, questStoryBrief } from './story.js?v=1.21.0-beta.1';
-import { decorMarkup } from './decor.js?v=1.21.0-beta.1';
-import { renderSantaFinale, createSantaPlayer } from './santa.js?v=1.21.0-beta.1';
-import { createQuestMotion } from './motion.js?v=1.21.0-beta.1';
-import { holidayStage, holidayWorld, holidayWorkbench, stationReward } from './stage.js?v=1.21.0-beta.1';
+import { LOCATIONS, AGE_GROUPS, THEMES, validateConfig, encodeConfig, decodeConfig, createQuest, createAdventureDemo } from './engine.js?v=1.23.0-beta.1';
+import { cardCodes, freshProgress, readProgress, answerMission, confirmCard, continueScreenQuest, attemptMission, solveWithHelp, isHintOpen, toggleHint, puzzleInput, setPuzzleInput, undoPuzzleInput, attemptTask } from './flow.js?v=1.23.0-beta.1';
+import { createHolidayAudio, holidayAudioControls } from './audio.js?v=1.23.0-beta.1';
+import { objectKind, objectState, renderObjectPuzzle, applyObjectAction, createObjectDrag } from './objects.js?v=1.23.0-beta.1';
+import { questOverview, questChapter, questChapterTransition, questInventory, questStoryBrief } from './story.js?v=1.23.0-beta.1';
+import { decorMarkup } from './decor.js?v=1.23.0-beta.1';
+import { renderSantaFinale, createSantaPlayer } from './santa.js?v=1.23.0-beta.1';
+import { createQuestMotion } from './motion.js?v=1.23.0-beta.1';
+import { holidayStage, holidayWorld, holidayWorkbench, stationReward } from './stage.js?v=1.23.0-beta.1';
 
 const app = document.querySelector('#app');
 document.body.classList.add('winter-ui');
 const printRoot = document.querySelector('#print-root');
-const RELEASE = { version: '1.21.0-beta.1', feedbackUrl: 'https://t.me/sfycus' };
+const RELEASE = { version: '1.23.0-beta.1', feedbackUrl: 'https://t.me/sfycus' };
 const IS_PURCHASED = document.body.dataset.sales === 'full';
 const IS_SHARED = document.body.dataset.shared === 'true';
 const DRAFT_KEY = 'bureau:draft:v1';
@@ -564,11 +564,11 @@ function renderGame(focus=false) {
     }
   } else if(progress.phase==='treasure') {
     const p=place(m.locationId);
-    gameFrame(`<article class="game-card">${winter?renderSantaFinale({name:quest.config.name,completedCount:quest.missions.length,postal:holiday}):''}<span class="eyebrow red">Последняя загадка разгадана</span>${icon('gift','location-symbol')}<h1>${isDemo?'Здесь будет<br>подарок':'Сюрприз ждёт!'}</h1><h2>${escape(p.title)}</h2>${isDemo?'':`<p class="game-prompt">${escape(p.hint)}</p>`}${quest.config.giftNote?`<p class="hint-text">${escape(quest.config.giftNote)}</p>`:''}${holiday?stationReward(quest.missions,progress)+answerRecap(m,true)+winterPassport(quest.missions,quest.missions.length,true,false)+questInventory(quest.missions,progress)+questChapterTransition(quest.missions,progress)+'<p class="restored-address">Все печати собраны · адрес восстановлен</p>':''}<p>${isDemo?'Это пример финального тайника. В вашей игре здесь будет место, которое выберет взрослый. Настоящий подарок искать сейчас не нужно.':screen?'Все загадки решены! Поищи подарок в указанном месте и возвращайся.':'Больше кодов не нужно. Найди свой подарок и возвращайся!'}</p><button class="button red-button" data-action="finish">${isDemo?'Завершить пробную игру':'Подарок найден!'}</button></article>`);
+    gameFrame(`<article class="game-card">${winter?renderSantaFinale():''}<span class="eyebrow red">Последняя загадка разгадана</span>${icon('gift','location-symbol')}<h1>${isDemo?'Здесь будет<br>подарок':'Сюрприз ждёт!'}</h1><h2>${escape(p.title)}</h2>${isDemo?'':`<p class="game-prompt">${escape(p.hint)}</p>`}${quest.config.giftNote?`<p class="hint-text">${escape(quest.config.giftNote)}</p>`:''}${holiday?stationReward(quest.missions,progress)+answerRecap(m,true)+winterPassport(quest.missions,quest.missions.length,true,false)+questInventory(quest.missions,progress)+questChapterTransition(quest.missions,progress)+'<p class="restored-address">Все печати собраны · адрес восстановлен</p>':''}<p>${isDemo?'Это пример финального тайника. В вашей игре здесь будет место, которое выберет взрослый. Настоящий подарок искать сейчас не нужно.':screen?'Все загадки решены! Поищи подарок в указанном месте и возвращайся.':'Больше кодов не нужно. Найди свой подарок и возвращайся!'}</p><button class="button red-button" data-action="finish">${isDemo?'Завершить пробную игру':'Подарок найден!'}</button></article>`);
   } else if(isDemo) {
-    gameFrame(`<article class="game-card ending">${winter?renderSantaFinale({name:quest.config.name,completedCount:quest.missions.length,postal:holiday}):''}<div class="success-ribbon" aria-hidden="true">✦ ✦ ✦</div><span class="eyebrow">Пробный маршрут пройден</span><h1>Теперь —<br>ваше приключение</h1>${completionSummary(quest.missions,progress)}${quest.adventure?`<p class="game-prompt">${escape(quest.ending)}</p>`:''}<p class="game-prompt">Вы попробовали загадки на экране. Теперь можно создать свою игру: без карточек или с поиском по домашним тайникам.</p><button class="button" data-action="create">Собрать свой квест</button><button class="hint-button" data-action="demo-restart">Попробовать ещё раз</button><button class="hint-button" data-action="home">На главную</button></article>`);
+    gameFrame(`<article class="game-card ending">${winter?renderSantaFinale():''}<div class="success-ribbon" aria-hidden="true">✦ ✦ ✦</div><span class="eyebrow">Пробный маршрут пройден</span><h1>Теперь —<br>ваше приключение</h1>${completionSummary(quest.missions,progress)}${quest.adventure?`<p class="game-prompt">${escape(quest.ending)}</p>`:''}<p class="game-prompt">Вы попробовали загадки на экране. Теперь можно создать свою игру: без карточек или с поиском по домашним тайникам.</p><button class="button" data-action="create">Собрать свой квест</button><button class="hint-button" data-action="demo-restart">Попробовать ещё раз</button><button class="hint-button" data-action="home">На главную</button></article>`);
   } else {
-    gameFrame(`<article class="game-card ending">${winter?renderSantaFinale({name:quest.config.name,completedCount:quest.missions.length,postal:holiday}):''}<div class="success-ribbon" aria-hidden="true">✦ ✦ ✦</div><span class="eyebrow">${screen?'Все загадки разгаданы':'Все тайники найдены'}</span><h1>${escape(quest.config.name)},<br>подарок нашёлся!</h1><p class="game-prompt">${escape(quest.ending)}</p>${completionSummary(quest.missions,progress)}<div class="certificate-line"></div><button class="button" data-action="certificate">Распечатать диплом</button>${!IS_SHARED?'<button class="button paper next-adventure" data-action="new-quest">Подготовить новый квест</button>':''}<button class="hint-button" data-action="home" style="display:block;margin:15px auto 0">На главную</button></article>`);
+    gameFrame(`<article class="game-card ending">${winter?renderSantaFinale():''}<div class="success-ribbon" aria-hidden="true">✦ ✦ ✦</div><span class="eyebrow">${screen?'Все загадки разгаданы':'Все тайники найдены'}</span><h1>${escape(quest.config.name)},<br>подарок нашёлся!</h1><p class="game-prompt">${escape(quest.ending)}</p>${completionSummary(quest.missions,progress)}<div class="certificate-line"></div><button class="button" data-action="certificate">Распечатать диплом</button>${!IS_SHARED?'<button class="button paper next-adventure" data-action="new-quest">Подготовить новый квест</button>':''}<button class="hint-button" data-action="home" style="display:block;margin:15px auto 0">На главную</button></article>`);
   }
   syncReaderControls(questReader.state(),questReader.kind());
   if(focus){
@@ -625,6 +625,7 @@ async function downloadGame(button){
       html=contents.replace('data-start-quest=""',`data-start-quest="${token}"`);
       if(!html.includes(`data-start-quest="${token}"`))throw new Error('Файл игры ещё не подготовлен.');
     }
+    html=html.replace(/\sdata-santa-recording="[^"]*"/g,'').replace(/\sdata-santa-voice-key="[^"]*"/g,'');
     downloadBlob(html,'bureau-quest.html','text/html;charset=utf-8');notify('Игра готова к скачиванию: bureau-quest.html.');
   }catch(error){notify(error.message||'Не удалось скачать игру.');}
   finally{button.disabled=false;button.textContent=old;}

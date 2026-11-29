@@ -197,3 +197,4 @@
   .winter-ui .storybook-game .adventure-layout .santa-finale h2,
   .demo-view .adventure-layout .santa-finale h2 { font-size: 29px; }
 }
+@media(max-width:520px){.santa-preparation{padding:17px 14px;}.santa-preparation .button{width:100%;}}
