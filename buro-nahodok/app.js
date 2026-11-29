@@ -1,17 +1,17 @@
-import { LOCATIONS, AGE_GROUPS, THEMES, validateConfig, encodeConfig, decodeConfig, createQuest, createAdventureDemo } from './engine.js?v=1.20.0-beta.1';
-import { cardCodes, freshProgress, readProgress, answerMission, confirmCard, continueScreenQuest, attemptMission, solveWithHelp, isHintOpen, toggleHint, puzzleInput, setPuzzleInput, undoPuzzleInput, attemptTask } from './flow.js?v=1.20.0-beta.1';
-import { createHolidayAudio, holidayAudioControls } from './audio.js?v=1.20.0-beta.1';
-import { objectKind, objectState, renderObjectPuzzle, applyObjectAction, createObjectDrag } from './objects.js?v=1.20.0-beta.1';
-import { questOverview, questChapter, questChapterTransition, questInventory, questStoryBrief } from './story.js?v=1.20.0-beta.1';
-import { decorMarkup } from './decor.js?v=1.20.0-beta.1';
-import { renderSantaFinale, createSantaPlayer } from './santa.js?v=1.20.0-beta.1';
-import { createQuestMotion } from './motion.js?v=1.20.0-beta.1';
-import { holidayStage, holidayWorld, holidayWorkbench, stationReward } from './stage.js?v=1.20.0-beta.1';
+import { LOCATIONS, AGE_GROUPS, THEMES, validateConfig, encodeConfig, decodeConfig, createQuest, createAdventureDemo } from './engine.js?v=1.21.0-beta.1';
+import { cardCodes, freshProgress, readProgress, answerMission, confirmCard, continueScreenQuest, attemptMission, solveWithHelp, isHintOpen, toggleHint, puzzleInput, setPuzzleInput, undoPuzzleInput, attemptTask } from './flow.js?v=1.21.0-beta.1';
+import { createHolidayAudio, holidayAudioControls } from './audio.js?v=1.21.0-beta.1';
+import { objectKind, objectState, renderObjectPuzzle, applyObjectAction, createObjectDrag } from './objects.js?v=1.21.0-beta.1';
+import { questOverview, questChapter, questChapterTransition, questInventory, questStoryBrief } from './story.js?v=1.21.0-beta.1';
+import { decorMarkup } from './decor.js?v=1.21.0-beta.1';
+import { renderSantaFinale, createSantaPlayer } from './santa.js?v=1.21.0-beta.1';
+import { createQuestMotion } from './motion.js?v=1.21.0-beta.1';
+import { holidayStage, holidayWorld, holidayWorkbench, stationReward } from './stage.js?v=1.21.0-beta.1';
 
 const app = document.querySelector('#app');
 document.body.classList.add('winter-ui');
 const printRoot = document.querySelector('#print-root');
-const RELEASE = { version: '1.20.0-beta.1', feedbackUrl: 'https://t.me/sfycus' };
+const RELEASE = { version: '1.21.0-beta.1', feedbackUrl: 'https://t.me/sfycus' };
 const IS_PURCHASED = document.body.dataset.sales === 'full';
 const IS_SHARED = document.body.dataset.shared === 'true';
 const DRAFT_KEY = 'bureau:draft:v1';
@@ -508,7 +508,7 @@ function syncQuestSoundscape(){syncQuestMotion();syncSantaScene();syncSantaAudio
 function syncWorkbench(mission){const root=document.querySelector('#live-workbench');if(root)root.innerHTML=holidayWorkbench(mission,puzzleInput(mission,progress),true);}
 let readerContext='';
 const passportSaver=createPassportSaver();
-function answerRecap(m,open=false){return `<details class="answer-recap" ${open?'open':''}><summary>Загадка разгадана · посмотреть решение</summary><p><b>${escape(m.choices[m.answerIndex])}</b></p><p>${escape(m.explanation)}</p>${m.station?`<p class="stamp-story">${escape(m.station.reward)}</p>`:''}</details>`;}
+function answerRecap(m,open=false){return `<details class="answer-recap" ${open?'open':''}><summary>Загадка разгадана · посмотреть решение</summary>${objectKind(m)?'':`<p><b>${escape(m.choices[m.answerIndex])}</b></p>`}<p>${escape(m.explanation)}</p>${m.station?`<p class="stamp-story">${escape(m.station.reward)}</p>`:''}</details>`;}
 function gameFrame(content) {
   document.body.dataset.screen='game';
   const count=quest.missions.length;
@@ -557,7 +557,7 @@ function renderGame(focus=false) {
     gameFrame(`<article class="game-card ${m.station?'holiday-game-card':''}">${m.station?m.station.step===1?`<div class="courier-note"><div class="courier-portrait">${winterCourier()}</div><div><span class="courier-label">Снегирь на связи</span><p>${escape(m.station.story)}</p></div></div>`:`<p class="courier-mini">${escape(m.station.story)}</p>`:''}<span class="eyebrow red">${m.station?escape(m.station.title)+' · ':''}Загадка ${progress.index+1}</span><h1>${escape(m.title)}</h1>${readAloudControls()}<p class="game-prompt">${escape(winterPuzzlePrompt(m,progress))}</p>${winterPuzzleSurface(m,progress,tried)}<p class="feedback attempt-feedback" id="answer-feedback" tabindex="-1" role="status" aria-live="polite">${escape(m.interaction?feedback:legacyFeedback)}</p><div class="puzzle-help-area"><div class="puzzle-help"><button class="hint-button" data-action="hint" aria-expanded="${isHintOpen(progress,progress.index)}" aria-controls="mission-hint">${isHintOpen(progress,progress.index)?'Скрыть подсказку':'Нужна подсказка?'}</button><button class="hint-button" data-action="assist">Разобрать вместе</button></div><p class="hint-text" id="mission-hint" ${isHintOpen(progress,progress.index)?'':'hidden'}>${escape(m.hint)}</p>${hintReadingControls(isHintOpen(progress,progress.index))}</div></article>`);
   } else if(progress.phase==='find') {
     if(screen) {
-      gameFrame(`<article class="game-card answer-success">${stationReward(quest.missions,progress)}<div class="answer-tick" aria-hidden="true">✓</div><span class="eyebrow red">Загадка ${progress.index+1} разгадана</span><h1>${m.station?(m.station.isLast?'Фрагмент найден!':'Поручение выполнено!'):'Верно!'}</h1>${m.station?.isLast?`<div class="earned-stamp">${winterIcon({kind:['envelope','tree','gift','sleigh'][m.station.index]})}<b>${escape(m.station.stamp)}</b></div><p class="stamp-story">${escape(m.station.reward)}</p>`:''}${m.station&&!m.station.isLast?`<p class="stamp-story">${escape(m.station.reward)}</p>`:''}${questChapterTransition(quest.missions,progress)}<p class="correct-answer">Ответ: <b>${escape(m.choices[m.answerIndex])}</b></p><p class="answer-explanation">${escape(m.explanation)}</p><p class="success-next-note">Впереди ещё ${quest.missions.length-progress.index-1} ${pluralWord(quest.missions.length-progress.index-1,'загадка','загадки','загадок')}. Продолжаем?</p><button class="button" data-action="next-screen">Следующая загадка</button></article>`);
+      gameFrame(`<article class="game-card answer-success">${stationReward(quest.missions,progress)}<div class="answer-tick" aria-hidden="true">✓</div><span class="eyebrow red">Загадка ${progress.index+1} разгадана</span><h1>${m.station?(m.station.isLast?'Фрагмент найден!':'Поручение выполнено!'):'Верно!'}</h1>${m.station?.isLast?`<div class="earned-stamp">${winterIcon({kind:['envelope','tree','gift','sleigh'][m.station.index]})}<b>${escape(m.station.stamp)}</b></div><p class="stamp-story">${escape(m.station.reward)}</p>`:''}${m.station&&!m.station.isLast?`<p class="stamp-story">${escape(m.station.reward)}</p>`:''}${questChapterTransition(quest.missions,progress)}${objectKind(m)?'':`<p class="correct-answer">Ответ: <b>${escape(m.choices[m.answerIndex])}</b></p>`}<p class="answer-explanation">${escape(m.explanation)}</p><p class="success-next-note">Впереди ещё ${quest.missions.length-progress.index-1} ${pluralWord(quest.missions.length-progress.index-1,'загадка','загадки','загадок')}. Продолжаем?</p><button class="button" data-action="next-screen">Следующая загадка</button></article>`);
     } else {
     const p=place(m.locationId);
     gameFrame(`<article class="game-card">${answerRecap(m)}<span class="eyebrow red">Верно! Вот следующая зацепка</span>${icon(p.id,'location-symbol')}<h1>${escape(p.title)}</h1><p class="game-prompt">${escape(p.hint)}</p>${isDemo?'<div class="notice">В настоящем квесте здесь будет карточка с кодом. Сейчас её можно пропустить.</div><button class="button" data-action="demo-card">Продолжить без карточки</button>':`<p>Найди там карточку № ${progress.index+1}. На ней четыре цифры.</p><form id="code-form" novalidate><label for="card-code" class="label" style="text-align:center;margin-top:24px">Код с карточки</label><input class="input game-code" id="card-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-describedby="code-feedback" placeholder="····"><p class="feedback" style="text-align:center" id="code-feedback" role="status" aria-live="polite"></p><button class="button" type="submit">Проверить код</button></form>`}</article>`);
@@ -677,7 +677,7 @@ function handleAction(target){
   if(action==='reading-size'){largeReading=!largeReading;storage.set('bureau:large-reading:v1',largeReading);applyReadingSize();renderGame();document.querySelector('[data-action="reading-size"]')?.focus();return;}
   if(action==='assist'&&progress?.phase==='puzzle'){questReader.stop();
     const mission=quest.missions[progress.index];
-    showDialog('Разберём вместе','Можно показать этот экран взрослому и обсудить решение. Продолжение откроется, когда нажмёте «Теперь понятно».',`<p class="help-answer">Ответ: <b>${escape(mission.choices[mission.answerIndex])}</b></p><p class="help-explanation">${escape(mission.explanation)}</p><div class="actions"><button class="button" data-action="assist-confirm">Теперь понятно</button><button class="text-button" data-action="close-dialog">Подумать ещё</button></div>`);return;
+    showDialog('Разберём вместе','Можно показать этот экран взрослому и обсудить решение. Продолжение откроется, когда нажмёте «Теперь понятно».',`${objectKind(mission)?'':`<p class="help-answer">Ответ: <b>${escape(mission.choices[mission.answerIndex])}</b></p>`}<p class="help-explanation">${escape(mission.explanation)}</p><div class="actions"><button class="button" data-action="assist-confirm">Теперь понятно</button><button class="text-button" data-action="close-dialog">Подумать ещё</button></div>`);return;
   }
   if(action==='assist-confirm'&&progress?.phase==='puzzle'){const result=solveWithHelp(quest,progress);if(result.correct){progress=result.progress;saveProgress();closeDialog();renderGame(true);celebrateQuestResult(result);}return;}
   if(action==='preview-question'){

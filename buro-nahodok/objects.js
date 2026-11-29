@@ -1,7 +1,7 @@
 import { puzzleInput, setPuzzleInput, attemptTask, attemptMission } from './flow.js';
 
 const objectEscape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const objectUndoKinds=new Set(['stamps','assembly','cargo','mailboxes','ornament']);
+const objectUndoKinds=new Set(['stamps','assembly','cargo','mailboxes','ornament','clock']);
 const objectUndoLimit=24;
 
 /** The pictured evidence chooses the mechanic; no answer metadata is used. */
@@ -37,6 +37,18 @@ function objectClockSlots(total) {
 }
 function objectClockTotal(slots) {return Number(slots[0].slice(4))*60+Number(slots[1].slice(6));}
 function objectClockText(slots) {return String(Number(slots[0].slice(4))).padStart(2,'0')+':'+String(Number(slots[1].slice(6))).padStart(2,'0');}
+function objectClockSlot(id,index) {return typeof id==='string'&&(index===0?/^hour(?:[0-9]|1[0-9]|2[0-3])$/:/^minute(?:[0-9]|[1-5][0-9])$/).test(id);}
+function objectCargoTarget(mission) {return String(mission.prompt||'').match(/(?:весить|весом|вес(?:\s+должен\s+быть)?)\s+(?:ровно\s+)?(\d+(?:[.,]\d+)?)\s*кг/u)?.[1]||'';}
+function objectRouteState(mission,state) {
+  const path=state.slots.filter(Boolean),start=mission.visual.cells.findIndex(cell=>String(cell).includes('СТАРТ')),current=path.at(-1)||'cell'+start,columns=mission.visual.columns||3;
+  const position=state.items.find(item=>item.id===current)?.cell??start;
+  const next=path.length<state.size?state.items.filter(item=>/^\d$/.test(item.label)&&Math.abs(Math.floor(position/columns)-Math.floor(item.cell/columns))+Math.abs(position%columns-item.cell%columns)===1).map(item=>item.id):[];
+  const previous=path.length>1?state.items.find(item=>item.id===path.at(-2))?.cell:start;
+  const lastStep=path.length?position-previous:null;
+  const arrow=lastStep===-columns?'↑':lastStep===1?'→':lastStep===columns?'↓':lastStep===-1?'←':String(mission.visual.cells[start]).match(/[↑→↓←]/u)?.[0]||'';
+  const direction=({ '↑':'вверх','→':'вправо','↓':'вниз','←':'влево' })[arrow]||'';
+  return {path,start,current,next,arrow,direction};
+}
 
 function objectItems(mission, kind) {
   if (kind === 'mailboxes') return objectLetters(mission);
@@ -75,7 +87,7 @@ export function objectState(mission,progress) {
   for(let index=0;index<size;index++) {
     const id=supplied[index];if(typeof id!=='string'||!items.some(item=>item.id===id))continue;
     if(['assembly','cargo','mailboxes','snowflake'].includes(kind)&&seen.has(id))continue;
-    if(kind==='clock'&&!(index===0?/^hour(?:[0-9]|1[0-9]|2[0-3])$/:/^minute(?:[0-9]|[1-5][0-9])$/).test(id))continue;
+    if(kind==='clock'&&!objectClockSlot(id,index))continue;
     if(kind==='route'&&(index>0&&!slots[index-1]||!/^\d$/.test(items.find(item=>item.id===id).label)))continue;
     slots[index]=id;seen.add(id);
   }
@@ -83,7 +95,8 @@ export function objectState(mission,progress) {
   const selected=kind==='clock'?(/^undo-?(?:1|5|60)$/.test(saved?.selected||'')?saved.selected:''):typeof saved?.selected==='string'&&items.some(item=>item.id===saved.selected)?saved.selected:'';
   const filled=slots.filter(Boolean).length,required=kind==='mailboxes'?items.length:size;
   const revealed=kind==='mailboxes'?[...new Set((Array.isArray(saved?.revealed)?saved.revealed:[]).filter(id=>items.some(item=>item.id===id)))].slice(0,3):[];
-  const history=objectUndoKinds.has(kind)&&Array.isArray(saved?.history)?saved.history.slice(-objectUndoLimit).filter(row=>Array.isArray(row)&&row.length===size&&row.every(id=>id===''||typeof id==='string'&&items.some(item=>item.id===id))&&(kind==='stamps'||new Set(row.filter(Boolean)).size===row.filter(Boolean).length)).map(row=>[...row]):[];
+  const history=objectUndoKinds.has(kind)&&Array.isArray(saved?.history)?saved.history.slice(-objectUndoLimit).filter(row=>Array.isArray(row)&&row.length===size&&row.every((id,index)=>kind==='clock'?objectClockSlot(id,index):id===''||typeof id==='string'&&items.some(item=>item.id===id))&&(kind==='stamps'||new Set(row.filter(Boolean)).size===row.filter(Boolean).length)).map(row=>[...row]):[];
+  if(kind==='clock'&&!history.length&&selected)history.push(objectClockSlots(objectClockTotal(slots)-Number(selected.slice(4))));
   const legacyClock=kind==='clock'&&typeof puzzleInput(mission,progress)==='string'&&puzzleInput(mission,progress).length===4;
   return {kind,items,size,required,slots,selected,filled,revealed,history,opened:saved?saved.opened===true:kind==='clock'?legacyClock:filled>0};
 }
@@ -116,6 +129,23 @@ function objectIncorrectPattern(quest,progress,mission) {
   const answer=untried>=0?untried:mission.choices.findIndex((_,index)=>index!==mission.answerIndex);
   return attemptMission(quest,progress,answer);
 }
+function objectRetryFeedback(mission,state) {
+  if(state.kind==='clock')return 'Проверь, сколько минут осталось до полуночи и сколько займёт полёт после неё.';
+  if(state.kind==='snowflake')return 'Пока отверстия не совпадают после двух сгибов. Каждый сгиб отражает отверстие как зеркало.';
+  if(state.kind==='mailboxes')return mission.interaction?'Сравни приметы внутри каждого письма со знаком на крыше и формой двери.':'Сравни знаки внутри письма с вывеской дома.';
+  if(state.kind==='stamps')return 'Сравни каждую форму над местом со штампом под ней, слева направо.';
+  if(state.kind==='ornament')return mission.visual.type==='garland'?'Начни слева и найди повторяющуюся группу игрушек. Пустое место продолжает этот узор.':'Сравни контур игрушки с тенью на бирке.';
+  if(state.kind==='route')return 'Проверь каждый поворот относительно саней. За один ход они проходят одну соседнюю клетку.';
+  if(state.kind==='cargo') {
+    const total=state.slots.reduce((sum,id)=>sum+(parseFloat(state.items.find(item=>item.id===id)?.value)||0),0);
+    const goal=objectCargoTarget(mission);
+    return `Сейчас на санях ${total} кг. ${state.required===2?'Нужны две разные посылки':'Нужно посылок: '+state.required}${goal?' общим весом ровно '+goal+' кг':''}.`;
+  }
+  if(mission.visual?.type==='torn')return 'Прочитай части слева направо: должно получиться название улицы и номер дома.';
+  if(mission.visual?.type==='layers')return 'Сравни слои с образцом: нижние детали частично закрыты теми, что лежат выше.';
+  if(mission.visual?.type==='snowman')return 'Проверь размеры комьев: самый большой должен стоять внизу, самый маленький — наверху.';
+  return 'Пока не сходится. Сравни порядок предметов с письмом или открой подсказку.';
+}
 
 /** All object operations preserve the existing canonical puzzle checker. */
 export function applyObjectAction(quest,progress,{action,value,slot}={}) {
@@ -136,13 +166,13 @@ export function applyObjectAction(quest,progress,{action,value,slot}={}) {
       const index=mission.choices.findIndex(choice=>{const cells=[...mission.choiceArt[choice].cells].sort((a,b)=>a-b);return cells.length===holes.length&&cells.every((cell,i)=>cell===holes[i]);});
       result=index>=0?attemptMission(quest,prepared,index):objectIncorrectPattern(quest,prepared,mission);
     } else result=attemptTask(quest,prepared);
-    return {handled:true,...result,feedback:result.correct?'':result.incomplete?'Сначала собери ответ целиком.':state.kind==='clock'?'Проверь, сколько минут осталось до полуночи и сколько займёт полёт после неё.':state.kind==='snowflake'?'Пока отверстия не совпадают после двух сгибов. Каждый сгиб отражает отверстие как зеркало.':'Пока не сходится. Переставь предметы или открой подсказку.'};
+    return {handled:true,...result,feedback:result.correct?'':result.incomplete?'Сначала собери ответ целиком.':objectRetryFeedback(mission,state)};
   }
   if(action==='object-reset')return reply({...state,slots:state.kind==='clock'?objectClockSlots(objectClockStart(mission)):Array(state.size).fill(''),selected:'',history:[]},state.kind==='clock'?'Вернули время вылета.':'Можно собрать заново.',firstFocus);
   if(action==='object-undo') {
     if(state.kind==='clock') {
-      if(!state.selected)return {handled:true,progress,feedback:'Сначала передвинь стрелки.'};
-      const delta=Number(state.selected.slice(4));return reply({...state,slots:objectClockSlots(objectClockTotal(state.slots)-delta),selected:''},'Последний перевод стрелок отменён.',firstFocus);
+      if(!state.history.length)return {handled:true,progress,feedback:'Сначала передвинь стрелки.'};
+      return reply({...state,slots:[...state.history.at(-1)],history:state.history.slice(0,-1),selected:''},'Последний перевод стрелок отменён.',firstFocus);
     }
     if(state.history.length){const slots=[...state.history.at(-1)];return reply({...state,slots,selected:'',history:state.history.slice(0,-1)},'Последнее действие отменено.');}
     const slots=[...state.slots],last=slots.reduce((found,id,index)=>id?index:found,-1);if(last>=0)slots[last]='';
@@ -157,7 +187,7 @@ export function applyObjectAction(quest,progress,{action,value,slot}={}) {
     if(state.kind!=='clock')return {handled:true,progress};
     const delta={'hour-plus':60,'hour-minus':-60,'five-plus':5,'five-minus':-5,'minute-plus':1,'minute-minus':-1}[value];
     if(!delta)return {handled:true,progress};
-    const next={...state,slots:objectClockSlots(objectClockTotal(state.slots)+delta),selected:'undo'+delta};
+    const next=objectEdit(state,{...state,slots:objectClockSlots(objectClockTotal(state.slots)+delta),selected:'undo'+delta});
     return reply(next,'На часах '+objectClockText(next.slots)+'.','object-clock-'+value);
   }
   if(action==='object-hole') {
@@ -171,10 +201,8 @@ export function applyObjectAction(quest,progress,{action,value,slot}={}) {
   if(action==='object-step') {
     if(state.kind!=='route')return {handled:true,progress};
     const target=state.items.find(item=>item.id===value);if(!target||!/^\d$/.test(target.label))return {handled:true,progress,feedback:'Выбери соседнюю клетку с цифрой.'};
-    const path=state.slots.filter(Boolean);if(path.length>=state.size)return {handled:true,progress,feedback:'Маршрут собран. Проверь его или убери последний шаг.'};
-    const start=mission.visual.cells.findIndex(cell=>String(cell).includes('СТАРТ')),current=path.length?state.items.find(item=>item.id===path.at(-1)).cell:start,columns=mission.visual.columns||3;
-    const distance=Math.abs(Math.floor(current/columns)-Math.floor(target.cell/columns))+Math.abs(current%columns-target.cell%columns);
-    if(distance!==1)return {handled:true,progress,feedback:'Сани летят по одной соседней клетке. По диагонали нельзя.'};
+    const {path,next}=objectRouteState(mission,state);if(path.length>=state.size)return {handled:true,progress,feedback:'Маршрут собран. Проверь его или убери последний шаг.'};
+    if(!next.includes(target.id))return {handled:true,progress,feedback:'Сани летят по одной соседней клетке. По диагонали нельзя. Доступные клетки подсвечены.'};
     const slots=[...state.slots];slots[path.length]=target.id;return reply({...state,slots,selected:''},`Шаг ${path.length+1}: клетка ${target.label}.`,'object-route-'+target.id);
   }
   if(['route','snowflake','clock'].includes(state.kind))return {handled:true,progress};
@@ -203,15 +231,19 @@ function objectToken(item,state,iconFn) {
   return `<button type="button" class="object-token${selected?' object-picked':''}${placed?' object-used':''}" data-action="object-select" data-object-item="${objectEscape(item.id)}" data-value="${objectEscape(item.id)}" data-focus="object-item-${objectEscape(item.id)}" aria-pressed="${selected}" aria-label="Взять: ${objectEscape(item.label)}${state.kind==='stamps'?', номер '+objectEscape(item.value):''}"><span class="object-token-symbol">${iconFn(item)}</span>${value}<span class="object-token-label">${objectEscape(label)}</span>${placed&&state.kind!=='stamps'?'<small>Уже на месте</small>':''}</button>`;
 }
 
-function objectSlot(mission,state,index,iconFn,label='') {
+function objectSlot(mission,state,index,iconFn,label='',slotClass='') {
   const id=state.slots[index], item=state.items.find(item=>item.id===id), target=state.kind==='stamps'?mission.visual.target[index]:null;
-  const selected=!!id&&state.selected===id;
-  return `<div class="object-slot-wrap">${target?`<span class="object-target-symbol">${iconFn(target)}<span class="visually-hidden">Оттиск ${index+1}: ${objectEscape(target.label)}</span></span>`:''}<button type="button" class="object-slot${id?' object-filled':' object-empty'}${selected?' object-picked':''}" data-action="object-slot" data-object-slot="${index}" data-slot="${index}" data-focus="object-slot-${index}"${id?` data-object-item="${objectEscape(id)}" data-value="${objectEscape(id)}"`:''} aria-label="${objectEscape(label||'Место '+(index+1))}${item?': '+objectEscape(item.label):': пусто'}"><span class="object-slot-label">${objectEscape(label||'Место '+(index+1))}</span>${item?`${iconFn(item)}<span class="object-slot-item-label">${objectEscape(state.kind==='stamps'?item.value:item.label)}</span>`:'<span class="object-slot-placeholder" aria-hidden="true">+</span>'}</button>${item?`<button class="object-remove" type="button" data-action="object-remove" data-slot="${index}" data-focus="object-remove-${index}" aria-label="Убрать ${objectEscape(item.label)} с места ${index+1}">Убрать</button>`:''}</div>`;
+  const selected=!!id&&state.selected===id,ready=!!state.selected&&id!==state.selected;
+  return `<div class="object-slot-wrap${slotClass?' '+slotClass:''}">${target?`<span class="object-target-symbol">${iconFn(target)}<span class="visually-hidden">Оттиск ${index+1}: ${objectEscape(target.label)}</span></span>`:''}<button type="button" class="object-slot${id?' object-filled':' object-empty'}${selected?' object-picked':''}${ready?' object-ready-target':''}" data-action="object-slot" data-object-slot="${index}" data-slot="${index}" data-focus="object-slot-${index}"${id?` data-object-item="${objectEscape(id)}" data-value="${objectEscape(id)}"`:''} aria-label="${objectEscape(label||'Место '+(index+1))}${item?': '+objectEscape(item.label):': пусто'}"${ready?' aria-describedby="object-selection-cue"':''}><span class="object-slot-label">${objectEscape(label||'Место '+(index+1))}</span>${item?`${iconFn(item)}<span class="object-slot-item-label">${objectEscape(state.kind==='stamps'?item.value:item.label)}</span>`:'<span class="object-slot-placeholder" aria-hidden="true">+</span>'}</button>${item?`<button class="object-remove" type="button" data-action="object-remove" data-slot="${index}" data-focus="object-remove-${index}" aria-label="Убрать ${objectEscape(item.label)} с места ${index+1}">Убрать</button>`:''}</div>`;
 }
 
 function objectAssemblyPreview(mission,state,iconFn) {
   const assembly=mission.visual?.type||'parcel';
   const chosen=state.slots.map(id=>state.items.find(item=>item.id===id));
+  if(assembly==='torn') {
+    const text=chosen.some(Boolean)?chosen.map(item=>item?.label||'…').join(''):'Здесь сложится адрес';
+    return `<div class="object-assembly" data-assembly="torn"><p class="object-preview-label">Адрес из твоих обрывков</p><div class="object-address-preview${state.filled?'':' is-empty'}" role="img" aria-label="${objectEscape(text)}">${state.filled===state.required?`<span class="object-address-line" aria-hidden="true">${objectEscape(text)}</span>`:chosen.some(Boolean)?chosen.map(item=>`<span class="object-address-piece${item?'':' is-missing'}" aria-hidden="true">${objectEscape(item?.label||'…')}</span>`).join(''):'<span>Здесь сложится адрес</span>'}</div></div>`;
+  }
   return `<div class="object-assembly" data-assembly="${objectEscape(assembly)}"><div class="object-build-preview" role="img" aria-label="${state.filled?'Собранные предметы: '+objectEscape(chosen.filter(Boolean).map(item=>item.label).join(', ')):'Здесь появится твоя работа'}">${chosen.some(Boolean)?chosen.map((item,index)=>item?`<div class="object-build-item" style="--object-layer:${index}" data-object-kind="${objectEscape(item.kind)}">${iconFn(item)}<span>${objectEscape(item.label)}</span></div>`:'').join(''):'<div class="object-build-empty">'+iconFn({kind:assembly==='snowman'?'snowball':assembly==='torn'?'envelope':assembly==='layers'?'card':'gift'})+'<span>Здесь появится твоя работа</span></div>'}</div></div>`;
 }
 
@@ -223,7 +255,8 @@ function objectMailWorkspace(mission,state,iconFn) {
   }).join('')}</div>`;
   const slots=`<div class="object-mail-slots" data-house-count="${houses.length}" role="group" aria-label="Почтовые ящики домов">${houses.map((house,index)=>{
     const id=state.slots[index],item=state.items.find(letter=>letter.id===id),roof=house.roof==='star'?'звезда':house.roof==='moon'?'луна':'',door=house.door==='round'?'круглая дверь':house.door==='square'?'квадратная дверь':'';
-    return `<div class="object-mailbox"><div class="object-house-sign">${iconFn(house)}<b>${objectEscape(house.label)}</b>${roof||door?`<small>${objectEscape([roof,door].filter(Boolean).join(', '))}</small>`:''}</div><button type="button" class="object-slot${item?' object-filled':' object-empty'}" data-action="object-slot" data-slot="${index}" data-object-slot="${index}" data-focus="object-slot-${index}"${item?` data-object-item="${item.id}" data-value="${item.id}"`:''} aria-label="Ящик ${objectEscape(house.label)}: ${item?objectEscape(item.label):'пусто'}">${item?iconFn(item):'<span class="object-slot-placeholder" aria-hidden="true">+</span>'}<span>${item?objectEscape(item.label):'Положить письмо'}</span></button>${item?`<button type="button" class="object-remove" data-action="object-remove" data-slot="${index}" data-focus="object-remove-${index}" aria-label="Забрать ${objectEscape(item.label.toLowerCase())} из ящика ${objectEscape(house.label)}">Забрать</button>`:''}</div>`;
+    const ready=!!state.selected&&id!==state.selected;
+    return `<div class="object-mailbox"><div class="object-house-sign">${iconFn(house)}<b>${objectEscape(house.label)}</b>${roof||door?`<small>${objectEscape([roof,door].filter(Boolean).join(', '))}</small>`:''}</div><button type="button" class="object-slot${item?' object-filled':' object-empty'}${ready?' object-ready-target':''}" data-action="object-slot" data-slot="${index}" data-object-slot="${index}" data-focus="object-slot-${index}"${item?` data-object-item="${item.id}" data-value="${item.id}"`:''} aria-label="Ящик ${objectEscape(house.label)}: ${item?objectEscape(item.label):'пусто'}"${ready?' aria-describedby="object-selection-cue"':''}>${item?iconFn(item):'<span class="object-slot-placeholder" aria-hidden="true">+</span>'}<span>${item?objectEscape(item.label):'Положить письмо'}</span></button>${item?`<button type="button" class="object-remove" data-action="object-remove" data-slot="${index}" data-focus="object-remove-${index}" aria-label="Забрать ${objectEscape(item.label.toLowerCase())} из ящика ${objectEscape(house.label)}">Забрать</button>`:''}</div>`;
   }).join('')}</div>`;
   return `<div class="object-mail-route">${envelopes}${slots}</div>`;
 }
@@ -243,7 +276,7 @@ function objectClockWorkspace(mission,state) {
 }
 
 function objectPuzzleSteps(mission,state) {
-  const assembled=state.filled===state.required&&(state.kind!=='clock'||!!state.selected);
+  const assembled=state.filled===state.required&&(state.kind!=='clock'||state.history.length>0||!!state.selected||objectClockTotal(state.slots)!==objectClockStart(mission));
   const current=!state.opened?0:assembled?2:1;
   const labels=['Прочитать',state.kind==='clock'?'Настроить':state.kind==='route'?'Проложить':'Собрать','Проверить'];
   return `<ol class="puzzle-steps" aria-label="Как пройти загадку">${labels.map((label,index)=>`<li class="${index===current?'is-current':index<current?'is-done':''}"${index===current?' aria-current="step"':''}><span aria-hidden="true">${index<current?'✓':index+1}</span><b>${label}</b></li>`).join('')}</ol>`;
@@ -254,29 +287,33 @@ export function renderObjectPuzzle(mission,progress,iconFn=()=> '') {
   const state=objectState(mission,progress); if(!state)return '';
   const {kind}=state,steps=objectPuzzleSteps(mission,state);
   if(!state.opened) return `<section class="object-puzzle" data-object-kind="${kind}" aria-label="Письмо с заданием">${steps}<div class="object-letter"><span class="object-letter-label">Северная почта · лично тебе</span><button type="button" class="object-open-button" data-action="object-open" data-focus="object-open" aria-label="Открыть письмо Снегиря">${iconFn({kind:'envelope'})}<span class="object-seal" aria-hidden="true">С</span><span>Открыть письмо Снегиря</span></button><p class="object-letter-note">Снегирь оставил тебе поручение. Нажми на письмо, чтобы узнать, что нужно сделать.</p></div></section>`;
-  const instructions={mailboxes:'Раскрой письма, прочитай приметы получателей и разнеси конверты по нужным домам. Можно перетащить письмо или выбрать его и нажать на ящик.',snowflake:'У каждого сгиба есть зеркальная пара. Отметь на большом листе четыре места, где окажутся отверстия после разворота.',clock:'Переведи стрелки с времени вылета на время прибытия. Кнопки двигают их на час, пять минут или одну минуту.',stamps:'Выбери штамп на столе и нажми на место под таким же оттиском. Можно перетаскивать штампы.',ornament:'Выбери подходящую игрушку и нажми на пустое место. Или перетащи её прямо на ветку.',assembly:mission.visual?.type==='torn'?'Соедини обрывки в правильном порядке. Выбери обрывок, затем его место на письме.':mission.visual?.type==='snowman'?'Собери снеговика снизу вверх. Выбери ком и поставь его на нужное место.':mission.visual?.type==='layers'?'Собери открытку по образцу. Выбери наклейку и её место в порядке слоёв.':'Расставь предметы по порядку: выбери предмет, затем место. Для перестановки можно перетаскивать.',route:'Управляй санями: нажимай на соседние клетки по маршруту из письма. Каждый ход — одна клетка.',cargo:'Переложи две посылки на сани. Выбери коробку, затем свободное место. Весы покажут общий вес.'};
+  const instructions={mailboxes:'Раскрой письма, прочитай приметы получателей и разнеси конверты по нужным домам. Можно перетащить письмо или выбрать его и нажать на ящик.',snowflake:'У каждого сгиба есть зеркальная пара. Отметь на большом листе четыре места, где окажутся отверстия после разворота.',clock:'Переведи стрелки с времени вылета на время прибытия. Кнопки двигают их на час, пять минут или одну минуту.',stamps:'Выбери штамп на столе и нажми на место под таким же оттиском. Можно перетаскивать штампы.',ornament:'Выбери подходящую игрушку и нажми на пустое место. Или перетащи её прямо на ветку.',assembly:mission.visual?.type==='torn'?'Соедини обрывки в правильном порядке. Выбери обрывок, затем его место на письме.':mission.visual?.type==='snowman'?'Собери снеговика снизу вверх. Выбери ком и поставь его на нужное место.':mission.visual?.type==='layers'?'Собери открытку по образцу. Выбери наклейку и её место в порядке слоёв.':'Расставь предметы по порядку: выбери предмет, затем место. Для перестановки можно перетаскивать.',route:'Управляй санями по маршруту из письма. Подсвечены соседние клетки, в которые можно перейти. Каждый ход — одна клетка.',cargo:'Переложи две посылки на сани. Выбери коробку, затем свободное место. Весы покажут общий вес.'};
   let workspace='';
   if(kind==='mailboxes')workspace=objectMailWorkspace(mission,state,iconFn);
   else if(kind==='snowflake')workspace=objectSnowflakeWorkspace(state);
   else if(kind==='clock')workspace=objectClockWorkspace(mission,state);
   else if(kind==='route') {
-    const path=state.slots.filter(Boolean),start=mission.visual.cells.findIndex(cell=>String(cell).includes('СТАРТ')),current=path.at(-1)||'cell'+start;
-    workspace=`<div class="object-route" style="--object-columns:${mission.visual.columns||3}" role="group" aria-label="Карта полёта саней">${state.items.map(item=>{const isStart=item.cell===start,visited=path.includes(item.id),here=current===item.id;return `<button type="button" class="object-cell${isStart?' object-start':''}${visited?' object-visited':''}${here?' object-current':''}" data-action="object-step" data-value="${item.id}" data-focus="object-route-${item.id}" aria-label="${isStart?'Старт':`Клетка ${objectEscape(item.label)}`}${here?', сани здесь':''}" ${isStart?'disabled':''}>${here?`<span class="object-route-sleigh">${iconFn({kind:'sleigh'})}</span>`:''}<b>${isStart?'СТАРТ':objectEscape(item.label)}</b>${visited?`<span class="object-path-number">Шаг ${path.lastIndexOf(item.id)+1}</span>`:''}</button>`;}).join('')}</div><ol class="object-path" aria-label="Проложенный маршрут">${state.slots.map((id,index)=>`<li>${index+1}. ${id?objectEscape(state.items.find(item=>item.id===id).label):'…'}</li>`).join('')}</ol>`;
+    const {path,start,current,next,arrow,direction}=objectRouteState(mission,state);
+    workspace=(direction?`<p class="object-route-heading"><span aria-hidden="true">${arrow}</span><b>Сани смотрят ${direction}</b></p>`:'')+`<div class="object-route" style="--object-columns:${mission.visual.columns||3}" role="group" aria-label="Карта полёта саней">${state.items.map(item=>{const isStart=item.cell===start,visited=path.includes(item.id),here=current===item.id,available=next.includes(item.id);return `<button type="button" class="object-cell${isStart?' object-start':''}${visited?' object-visited':''}${here?' object-current':''}${available?' object-next-cell':''}" data-action="object-step" data-value="${item.id}" data-focus="object-route-${item.id}" aria-label="${isStart?'Старт':`Клетка ${objectEscape(item.label)}`}${here?', сани здесь':available?', соседняя клетка':''}" ${isStart?'disabled':''}>${here?`<span class="object-route-sleigh">${iconFn({kind:'sleigh'})}</span>`:''}<b>${isStart?'СТАРТ':objectEscape(item.label)}</b>${available?'<span class="object-next-hint">Можно сюда</span>':''}${visited?`<span class="object-path-number">Шаг ${path.lastIndexOf(item.id)+1}</span>`:''}</button>`;}).join('')}</div><ol class="object-path" aria-label="Проложенный маршрут">${state.slots.map((id,index)=>`<li>${index+1}. ${id?objectEscape(state.items.find(item=>item.id===id).label):'…'}</li>`).join('')}</ol>`;
   } else {
     if(kind==='assembly'&&mission.visual?.type==='layers')workspace+=`<div class="object-reference"><p class="object-letter-label">Образец открытки</p><div class="layer-card" role="img" aria-label="Снежинку частично закрывает ёлка, нижние ветви ёлки закрывает подарок${mission.visual.ribbon?', угол подарка закрывает лента':''}">${iconFn({kind:'flake'},'layer-flake')}${iconFn({kind:'tree'},'layer-tree')}${iconFn({kind:'gift'},'layer-gift')}${mission.visual.ribbon?iconFn({kind:'ribbon'},'layer-ribbon'):''}</div></div>`;
     if(kind==='assembly')workspace+=objectAssemblyPreview(mission,state,iconFn);
-    if(kind==='ornament'&&mission.visual.type==='garland')workspace+=`<div class="object-garland" aria-label="Узор гирлянды">${mission.visual.items.map(item=>`<span>${iconFn(item)}<span class="visually-hidden">${objectEscape(item.label)}; </span></span>`).join('')}</div>`;
+    if(kind==='ornament'&&mission.visual.type==='garland')workspace+=`<div class="object-garland" role="group" aria-label="Узор гирлянды и недостающая игрушка">${mission.visual.items.map(item=>`<span class="object-garland-item">${iconFn(item)}<span class="visually-hidden">${objectEscape(item.label)}; </span></span>`).join('')}${objectSlot(mission,state,0,iconFn,'Место на ёлке','object-garland-slot')}</div>`;
     if(kind==='ornament'&&mission.visual.type==='shadow')workspace+=`<div class="object-shadow-target" role="img" aria-label="${objectEscape(mission.visual.item.label)}">${iconFn(mission.visual.item)}</div>`;
     if(kind==='cargo') {
       const total=state.slots.reduce((sum,id)=>sum+(parseFloat(state.items.find(item=>item.id===id)?.value)||0),0);
-      workspace+=`<div class="object-scale">${iconFn({kind:'sleigh'})}<span>На санях</span><b class="object-cargo-total" aria-live="polite">${total} кг</b></div>`;
+      const goal=objectCargoTarget(mission);
+      workspace+=`<div class="object-scale">${iconFn({kind:'sleigh'})}<span>На санях</span><b class="object-cargo-total" aria-live="polite">${total} кг</b>${goal?`<span class="object-cargo-goal">Цель: ровно ${objectEscape(goal)} кг</span>`:''}</div>`;
     }
-    const labels=kind==='ornament'?['Место на ёлке']:kind==='cargo'?['Первая посылка','Вторая посылка']:mission.visual?.type==='snowman'?['Нижний ком','Средний ком','Верхний ком']:[];
-    workspace+=`<div class="object-slots" role="group" aria-label="${kind==='stamps'?'Места для штампов':kind==='cargo'?'Грузовые места':kind==='ornament'?'Ветка для игрушки':'Порядок сборки'}">${state.slots.map((_,index)=>objectSlot(mission,state,index,iconFn,labels[index])).join('')}</div><div class="object-tray" role="group" aria-label="Предметы на столе">${state.items.map(item=>objectToken(item,state,iconFn)).join('')}</div>`;
+    const labels=kind==='ornament'?['Место на ёлке']:kind==='cargo'?['Первая посылка','Вторая посылка']:mission.visual?.type==='snowman'?['Нижний ком','Средний ком','Верхний ком']:mission.visual?.type==='torn'?['Начало','Середина','Конец']:[];
+    if(!(kind==='ornament'&&mission.visual.type==='garland'))workspace+=`<div class="object-slots" role="group" aria-label="${kind==='stamps'?'Места для штампов':kind==='cargo'?'Грузовые места':kind==='ornament'?'Ветка для игрушки':'Порядок сборки'}">${state.slots.map((_,index)=>objectSlot(mission,state,index,iconFn,labels[index])).join('')}</div>`;
+    workspace+=`<div class="object-tray" role="group" aria-label="Предметы на столе">${state.items.map(item=>objectToken(item,state,iconFn)).join('')}</div>`;
   }
   const selected=state.items.find(item=>item.id===state.selected);
+  const placementHelp={mailboxes:'Нажми на почтовый ящик нужного дома.',stamps:'Нажми на место под нужным оттиском.',ornament:'Нажми на свободное место в узоре.',assembly:'Нажми на нужное место в сборке.',cargo:'Нажми на одно из грузовых мест.'};
+  const selectionCue=selected&&placementHelp[kind]?`<div class="object-selection-cue" id="object-selection-cue"><span>В руках</span><b>${objectEscape(selected.label)}</b><p>${placementHelp[kind]}</p></div>`:'';
   const checkLabel=kind==='mailboxes'?'Доставить письма':kind==='snowflake'?'Развернуть снежинку':kind==='clock'?'Запустить новогодние часы':kind==='stamps'?'Поставить почтовую печать':kind==='ornament'?'Зажечь огни на ёлке':kind==='route'?'Отправить сани':kind==='cargo'?'Проверить загрузку':mission.visual?.type==='torn'?'Прочитать адрес':'Проверить работу';
-  return `<section class="object-puzzle" data-object-kind="${kind}" aria-label="Предметная загадка">${steps}<div class="object-letter is-open"><span class="object-letter-label">Письмо Снегиря открыто</span><p class="object-letter-note">${objectEscape(instructions[kind])}</p></div><div class="object-workspace">${workspace}</div><p class="object-status" id="object-status" role="status" aria-live="polite">${selected?'В руках: '+objectEscape(selected.label)+'. Нажми на нужное место.':state.kind==='clock'?'Выбрано время прибытия: '+objectClockText(state.slots)+'.':state.kind==='snowflake'?`Намечено отверстий: ${state.filled} из ${state.required}.`:state.kind==='mailboxes'?`Разнесено писем: ${state.filled} из ${state.required}.`:`Готово мест: ${state.filled} из ${state.size}.`}</p><div class="object-controls"><button type="button" class="button" data-action="object-check" data-focus="object-check">${checkLabel}</button><button type="button" class="text-button" data-action="object-undo" data-focus="object-undo" ${kind==='clock'?state.selected?'':'disabled':state.filled||state.history.length?'':'disabled'}>${kind==='clock'?'Отменить перевод':kind==='route'?'Шаг назад':kind==='snowflake'?'Убрать отверстие':'Отменить ход'}</button><button type="button" class="text-button" data-action="object-reset" data-focus="object-reset">Собрать заново</button></div></section>`;
+  return `<section class="object-puzzle${selectionCue?' is-holding':''}" data-object-kind="${kind}" aria-label="Предметная загадка">${steps}<div class="object-letter is-open"><span class="object-letter-label">Письмо Снегиря открыто</span><p class="object-letter-note">${objectEscape(instructions[kind])}</p></div><div class="object-workspace">${selectionCue}${workspace}</div><p class="object-status" id="object-status" role="status" aria-live="polite">${selected?'В руках: '+objectEscape(selected.label)+'. Нажми на нужное место.':state.kind==='clock'?'Выбрано время прибытия: '+objectClockText(state.slots)+'.':state.kind==='snowflake'?`Намечено отверстий: ${state.filled} из ${state.required}.`:state.kind==='mailboxes'?`Разнесено писем: ${state.filled} из ${state.required}.`:`Готово мест: ${state.filled} из ${state.size}.`}</p><div class="object-controls"><button type="button" class="button" data-action="object-check" data-focus="object-check">${checkLabel}</button><button type="button" class="text-button" data-action="object-undo" data-focus="object-undo" ${kind==='clock'?state.history.length?'':'disabled':state.filled||state.history.length?'':'disabled'}>${kind==='clock'?'Отменить перевод':kind==='route'?'Шаг назад':kind==='snowflake'?'Убрать отверстие':'Отменить ход'}</button><button type="button" class="text-button" data-action="object-reset" data-focus="object-reset">Собрать заново</button></div></section>`;
 }
 
 /** Mouse/touch dragging is optional: the same visible buttons always support taps and keys. */

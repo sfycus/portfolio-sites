@@ -130,6 +130,7 @@ export function createSantaPlayer({root,speech=globalThis.speechSynthesis,Uttera
       }else santaVideoError=null;
     }
     santaSettings=next;
+    if(changed){santaViewState='idle';santaSnapshot={...santaSnapshot,message:santaReady};}
     santaSnapshot={...santaSnapshot,name:next.name,voiceAvailable:santaHasRecording()||(!!santaVoice()&&typeof Utterance==='function'&&typeof speech?.speak==='function')};
     santaEmit();return state();
   }

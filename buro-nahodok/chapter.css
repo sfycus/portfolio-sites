@@ -78,6 +78,8 @@
 .chapter-memory .winter-icon { width: 42px; height: 42px; flex: 0 0 42px; margin: 0; }
 .chapter-memory b, .chapter-memory strong { display: block; color: #fff0cb; font-weight: 700; }
 .chapter-memory p, .chapter-memory small { margin: 3px 0 0; color: #dacda7; font: inherit; }
+.quest-chapter .chapter-memory { color: #f1e6c5; }
+.quest-chapter .chapter-memory > span { color: inherit; }
 .chapter-next {
   position: relative;
   margin: 22px 0 15px;
